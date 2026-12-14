@@ -1,0 +1,47 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Button from '@/components/ui/Button.astro';
+import PageIntro from '@/components/institutional/PageIntro.astro';
+import ProcessTimeline from '@/components/institutional/ProcessTimeline.astro';
+import { processSteps } from '@/lib/process';
+import { site } from '@/lib/site';
+
+const stepNames = processSteps.map((s) => s.title.toLowerCase()).join(', ');
+---
+
+<BaseLayout
+  title="Processo"
+  description={`Como conduzimos um projeto de engenharia mecânica em ${processSteps.length} etapas: ${stepNames}. Entregáveis e prazos típicos de cada uma.`}
+>
+  <PageIntro
+    title="Do briefing à peça validada."
+    lead="Cinco etapas com entregáveis definidos. Você revisa o que cada uma entrega antes de seguirmos para a próxima."
+  >
+    <Fragment slot="aside">
+      <p class="max-w-[40ch] text-grafite/85">
+        Os prazos abaixo são típicos. O prazo de cada etapa do seu projeto entra por escrito na proposta, junto com as premissas e os
+        critérios de aceite.
+      </p>
+    </Fragment>
+  </PageIntro>
+
+  <section aria-label="Etapas" class="border-t border-linha pt-14 md:pt-20">
+    <ProcessTimeline />
+  </section>
+
+  <section class="mt-20 border-t border-linha md:mt-28">
+    <div class="grid-site gap-y-8 py-20 md:py-24">
+      <div class="col-span-12 lg:col-span-6 lg:col-start-2">
+        <div class="traco-revenido w-16" aria-hidden="true"></div>
+        <h2 class="mt-8">Comece pelo briefing.</h2>
+        <p class="mt-5 max-w-[52ch] text-lead text-grafite/85">
+          Descreva o problema, as cargas e o prazo. Um engenheiro responde em até {site.responseTime}.
+        </p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <Button href="/contato">Enviar briefing técnico</Button>
+          <Button href="/qualidade" variant="secondary">Ver como tratamos NDA</Button>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,133 @@
+[
+  {
+    "id": "suporte-de-atuador-aeroespacial",
+    "title": "Suporte de atuador otimizado para manufatura aditiva",
+    "client": "Fabricante aeronáutico, sob NDA",
+    "sector": "aeroespacial",
+    "services": ["otimizacao-topologica", "simulacao", "fadiga-e-durabilidade"],
+    "duration": "14 semanas",
+    "year": 2025,
+    "featured": true,
+    "summary": "Redesenho de um suporte de atuador de flap para fabricação por fusão em leito de pó de Ti-6Al-4V.",
+    "challenge": "O suporte original, usinado em alumínio 7075, já era o mais pesado do conjunto e precisava receber cargas maiores de um novo atuador. O cliente queria absorver o aumento de carga sem aumentar a massa.",
+    "approach": [
+      "Levantamos os 14 casos de carga do envelope de voo e de manobra em solo e definimos o espaço de projeto a partir da montagem vizinha.",
+      "Rodamos a otimização topológica com restrições de manufatura aditiva: ângulo mínimo de 45° sem suporte e espessura mínima de 1,2 mm.",
+      "Reconstruímos a geometria em CAD e validamos tensões, flambagem e fadiga com as propriedades admissíveis do material impresso.",
+      "Acompanhamos o ensaio estático do primeiro lote e correlacionamos as deformações medidas com o modelo."
+    ],
+    "results": [
+      { "value": "−38%", "label": "de massa", "context": "2,40 kg → 1,49 kg, com fator de segurança 1,5 em todos os casos de carga" },
+      { "value": "+12%", "label": "de rigidez", "context": "na direção da carga principal do atuador" },
+      { "value": "10⁷", "label": "ciclos", "context": "sem trinca no ensaio de fadiga do primeiro lote" }
+    ],
+    "specs": [
+      { "label": "Massa", "before": 2.4, "after": 1.49, "unit": "kg", "quantity": "mass" },
+      { "label": "Rigidez na direção principal", "before": 18400, "after": 20600, "unit": "N/mm", "quantity": "stiffness" },
+      { "label": "Tensão máxima de von Mises", "before": 388, "after": 412, "unit": "MPa", "quantity": "stress" },
+      { "label": "Carga limite", "before": 18000, "after": 22500, "unit": "N", "quantity": "force" },
+      { "label": "Envelope (maior dimensão)", "before": 180, "after": 180, "unit": "mm", "quantity": "length" }
+    ],
+    "comparison": {
+      "original": { "label": "Original usinado (Al 7075-T6)", "massKg": 2.4, "stiffnessNmm": 18400 },
+      "optimized": { "label": "Otimizado impresso (Ti-6Al-4V)", "massKg": 1.49, "stiffnessNmm": 20600 }
+    },
+    "assembly": [
+      { "name": "Suporte otimizado", "material": "Ti-6Al-4V (L-PBF)" },
+      { "name": "Bucha do pino", "material": "Bronze-alumínio" },
+      { "name": "Pino do atuador", "material": "Aço 15-5PH" },
+      { "name": "Fixadores", "material": "Ti-6Al-4V, NAS1352" }
+    ],
+    "tools": ["Altair OptiStruct", "CATIA V5", "ANSYS Mechanical", "nCode DesignLife"],
+    "illustrative": true
+  },
+  {
+    "id": "manga-de-eixo-veiculo-eletrico",
+    "title": "Manga de eixo para plataforma de veículo elétrico",
+    "client": "Fornecedor Tier 1, sob NDA",
+    "sector": "automotiva",
+    "services": ["fadiga-e-durabilidade", "simulacao", "projeto-mecanico"],
+    "duration": "10 semanas",
+    "year": 2025,
+    "featured": false,
+    "summary": "Adaptação de uma manga de eixo dianteira à massa maior e ao torque instantâneo de uma plataforma elétrica.",
+    "challenge": "A versão elétrica do veículo era 280 kg mais pesada. A manga de eixo existente reprovaria no ensaio de durabilidade do OEM, e o prazo não permitia um ciclo completo de protótipos.",
+    "approach": [
+      "Processamos os dados de carga de pista do OEM e geramos o espectro de durabilidade equivalente.",
+      "Identificamos dois pontos críticos de fadiga na transição entre o braço de direção e o corpo da manga.",
+      "Redesenhamos os raios de concordância e o caminho de carga sem alterar os pontos de fixação.",
+      "Definimos com o cliente um ensaio acelerado de bancada para confirmar a vida antes do ensaio oficial."
+    ],
+    "results": [
+      { "value": "2,3×", "label": "vida em fadiga", "context": "no ponto crítico, em relação à geometria original sob o novo espectro" },
+      { "value": "+4%", "label": "de massa", "context": "3,85 kg → 4,01 kg, abaixo do limite de 5% definido pelo OEM" },
+      { "value": "1ª", "label": "rodada", "context": "aprovação no ensaio de durabilidade do OEM" }
+    ],
+    "specs": [
+      { "label": "Massa", "before": 3.85, "after": 4.01, "unit": "kg", "quantity": "mass" },
+      { "label": "Tensão alternada no ponto crítico", "before": 214, "after": 156, "unit": "MPa", "quantity": "stress" },
+      { "label": "Carga vertical máxima", "before": 14200, "after": 17600, "unit": "N", "quantity": "force" }
+    ],
+    "tools": ["ANSYS Mechanical", "nCode DesignLife", "CATIA V5"],
+    "illustrative": true
+  },
+  {
+    "id": "dispositivo-de-fixacao-solda",
+    "title": "Dispositivo de fixação para célula de solda robotizada",
+    "client": "Indústria de autopeças, sob NDA",
+    "sector": "mecanica",
+    "services": ["projeto-mecanico", "simulacao"],
+    "duration": "6 semanas",
+    "year": 2024,
+    "featured": false,
+    "summary": "Dispositivo de fixação com troca rápida para três variantes de travessa soldada.",
+    "challenge": "A célula de solda atendia uma variante por turno porque a troca de dispositivo levava 45 minutos. O cliente precisava produzir três variantes no mesmo turno.",
+    "approach": [
+      "Mapeamos as referências de posicionamento comuns às três variantes.",
+      "Projetamos uma base única com módulos intercambiáveis posicionados por pinos e buchas temperados.",
+      "Verificamos por simulação a deformação térmica da base durante o ciclo de solda.",
+      "Acompanhamos o try-out e o ajuste fino na linha do cliente."
+    ],
+    "results": [
+      { "value": "45 → 6", "label": "minutos de setup", "context": "troca entre variantes medida no try-out" },
+      { "value": "±0,15", "label": "mm de repetibilidade", "context": "nos furos de referência, em 30 ciclos medidos em CMM" },
+      { "value": "3", "label": "variantes por turno", "context": "contra 1 variante por turno antes do projeto" }
+    ],
+    "specs": [
+      { "label": "Repetibilidade de posicionamento", "after": 0.15, "unit": "mm", "quantity": "length" },
+      { "label": "Massa do módulo intercambiável", "after": 11.2, "unit": "kg", "quantity": "mass" },
+      { "label": "Deformação térmica máxima da base", "after": 0.04, "unit": "mm", "quantity": "length" }
+    ],
+    "tools": ["SolidWorks", "ANSYS Mechanical"],
+    "illustrative": true
+  },
+  {
+    "id": "duto-de-arrefecimento-baterias",
+    "title": "Duto de arrefecimento do pacote de baterias",
+    "client": "Montadora, sob NDA",
+    "sector": "automotiva",
+    "services": ["simulacao", "projeto-mecanico", "prototipagem-e-ensaios"],
+    "duration": "8 semanas",
+    "year": 2024,
+    "featured": false,
+    "summary": "Redesenho do duto de ar de um pacote de baterias para equalizar a temperatura entre os módulos.",
+    "challenge": "Os módulos do fim do pacote operavam até 9 °C acima dos módulos da entrada, o que acelerava a degradação das células e limitava a potência de recarga.",
+    "approach": [
+      "Montamos o modelo CFD do duto e dos canais entre módulos, com troca térmica conjugada.",
+      "Testamos 11 variantes de defletores e de seção do duto por simulação.",
+      "Prototipamos a variante escolhida em impressão 3D e medimos vazão e temperatura em bancada.",
+      "Correlacionamos a medição com o CFD, com desvio máximo de 0,8 °C."
+    ],
+    "results": [
+      { "value": "9 → 2,5", "label": "°C de diferença", "context": "entre o módulo mais quente e o mais frio, em recarga rápida" },
+      { "value": "−6%", "label": "de perda de carga", "context": "no duto, com o mesmo ventilador" },
+      { "value": "0,8", "label": "°C de desvio", "context": "máximo entre simulação e medição em bancada" }
+    ],
+    "specs": [
+      { "label": "Diferença de temperatura entre módulos", "before": 9, "after": 2.5, "unit": "°C", "quantity": "temperature" },
+      { "label": "Seção mínima do duto", "before": 62, "after": 74, "unit": "mm", "quantity": "length" }
+    ],
+    "tools": ["ANSYS Fluent", "Siemens NX", "LabVIEW"],
+    "illustrative": true
+  }
+]

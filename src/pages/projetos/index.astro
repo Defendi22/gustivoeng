@@ -1,0 +1,36 @@
+---
+/** Lista de projetos (PLAN.md §4.3): filtrável por setor e serviço. */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ProjectIndex from '@/components/cases/ProjectIndex.astro';
+import { getSortedCases, getSortedServices } from '@/components/cases/data';
+
+const cases = await getSortedCases();
+const services = await getSortedServices();
+
+const description =
+  'Cases de projeto, simulação e validação de componentes mecânicos nos setores automotivo e aeroespacial, com números, unidades e contexto.';
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'Projetos',
+  description,
+  hasPart: cases.map((c) => ({
+    '@type': 'Article',
+    headline: c.data.title,
+    url: new URL(`/projetos/${c.id}`, Astro.site).toString(),
+  })),
+};
+---
+
+<BaseLayout title="Projetos" description={description} structuredData={structuredData}>
+  <section class="grid-site gap-y-6 pt-16 pb-12 lg:pt-24 lg:pb-16">
+    <h1 class="col-span-12 lg:col-span-9">Projetos</h1>
+    <p class="col-span-12 max-w-[60ch] text-lead lg:col-span-7">
+      Componentes que projetamos, simulamos e validamos, com o resultado medido em cada um. Os clientes aparecem
+      anonimizados porque trabalhamos sob NDA.
+    </p>
+  </section>
+
+  <ProjectIndex cases={cases} services={services} />
+</BaseLayout>

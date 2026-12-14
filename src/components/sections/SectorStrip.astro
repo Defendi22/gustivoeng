@@ -1,0 +1,30 @@
+---
+/**
+ * Faixa de setores da home (PLAN.md §4.1): três colunas tipográficas, divisórias de 1px.
+ * Cada coluna leva à página de competência do setor.
+ */
+import { getCollection } from 'astro:content';
+
+const sectors = (await getCollection('sectors')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<section aria-labelledby="setores-titulo" class="border-y border-linha">
+  <h2 id="setores-titulo" class="sr-only">Setores atendidos</h2>
+  <ul class="grid-site">
+    {
+      sectors.map((sector, i) => (
+        <li class:list={['col-span-12 md:col-span-4', i > 0 && 'border-t border-linha md:border-t-0 md:border-l']}>
+          <a
+            href={`/competencias/${sector.id}`}
+            class:list={['group flex h-full flex-col gap-2 py-8 no-underline md:py-11', i > 0 && 'md:pl-[clamp(1rem,2vw,2rem)]']}
+          >
+            <h3 class="wdth-125 text-h4 font-normal leading-tight underline decoration-linha decoration-1 underline-offset-[0.25em] transition-colors group-hover:decoration-grafite">
+              {sector.data.title}
+            </h3>
+            <p class="max-w-[30ch] text-ferramenta-escuro">{sector.data.areas}</p>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</section>

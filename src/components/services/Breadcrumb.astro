@@ -1,0 +1,19 @@
+---
+/** Trilha de navegação em texto simples (sem setas). Usada em setores e serviços. */
+interface Props {
+  parent: { label: string; href: string };
+  current: string;
+  class?: string;
+}
+const { parent, current, class: cls = '' } = Astro.props;
+---
+
+<nav aria-label="Trilha de navegação" class={cls}>
+  <ol class="flex flex-wrap items-baseline gap-x-2 text-caption text-ferramenta-escuro">
+    <li>
+      <a href={parent.href} class="underline decoration-linha hover:text-grafite hover:decoration-grafite">{parent.label}</a>
+      <span aria-hidden="true" class="ml-2">/</span>
+    </li>
+    <li aria-current="page" class="text-grafite">{current}</li>
+  </ol>
+</nav>

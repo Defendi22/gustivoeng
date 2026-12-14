@@ -1,0 +1,37 @@
+---
+/**
+ * Linha de cota (PLAN.md §2.4): 1px, cinza ferramenta a 40%, com terminais e rótulo central.
+ * Só use onde mede algo real (largura de coluna, dimensão de peça).
+ *
+ * <Dimension label="180 mm" />                horizontal, ocupa a largura do contêiner
+ * <Dimension label="120 mm" orientation="vertical" class="h-64" />
+ */
+interface Props {
+  label: string;
+  orientation?: 'horizontal' | 'vertical';
+  inverse?: boolean;
+  class?: string;
+}
+const { label, orientation = 'horizontal', inverse = false, class: cls = '' } = Astro.props;
+const color = inverse ? 'text-aluminio/50' : 'text-ferramenta';
+---
+
+{
+  orientation === 'horizontal' ? (
+    <div class={`relative flex items-center ${color} ${cls}`} role="img" aria-label={`Cota: ${label}`}>
+      <span class="h-3 w-px bg-current opacity-60" />
+      <span class="h-px flex-1 bg-current opacity-40" />
+      <span class="data px-2 text-caption leading-none">{label}</span>
+      <span class="h-px flex-1 bg-current opacity-40" />
+      <span class="h-3 w-px bg-current opacity-60" />
+    </div>
+  ) : (
+    <div class={`relative flex flex-col items-center ${color} ${cls}`} role="img" aria-label={`Cota: ${label}`}>
+      <span class="h-px w-3 bg-current opacity-60" />
+      <span class="w-px flex-1 bg-current opacity-40" />
+      <span class="data py-2 text-caption leading-none [writing-mode:vertical-rl] rotate-180">{label}</span>
+      <span class="w-px flex-1 bg-current opacity-40" />
+      <span class="h-px w-3 bg-current opacity-60" />
+    </div>
+  )
+}

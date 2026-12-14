@@ -1,0 +1,52 @@
+---
+/**
+ * Seção "Estrutura" de /sobre: capacidades por disciplina, sem números (nada a confirmar aqui
+ * além das ferramentas e da infraestrutura de ensaio, marcadas como TODO na página).
+ */
+type Discipline = { title: string; text: string; includes: string[]; href: string; linkLabel: string };
+
+const disciplines: Discipline[] = [
+  {
+    title: 'Projeto',
+    text: 'Modelagem paramétrica de peças e montagens, detalhamento para fabricação e análise de tolerâncias. O desenho sai pronto para cotação com o fornecedor.',
+    includes: ['CAD 3D paramétrico', 'Desenhos com GD&T, conforme ASME Y14.5 ou ISO GPS', 'Análise de acúmulo de tolerâncias', 'Revisão de fabricabilidade'],
+    href: '/servicos/projeto-mecanico',
+    linkLabel: 'Ver o serviço de projeto mecânico',
+  },
+  {
+    title: 'Simulação',
+    text: 'Análises estruturais, de fadiga, térmicas e de escoamento. Cada modelo é entregue com premissas, condições de contorno e estudo de malha.',
+    includes: ['Elementos finitos lineares e não lineares', 'Fadiga e durabilidade', 'Análise térmica e CFD', 'Otimização topológica'],
+    href: '/servicos/simulacao',
+    linkLabel: 'Ver o serviço de simulação',
+  },
+  {
+    title: 'Ensaios',
+    text: 'Planejamento do ensaio, instrumentação da peça e correlação entre a medição e o modelo numérico. O ensaio responde às perguntas que a simulação deixou em aberto.',
+    includes: ['Plano de ensaio e critérios de aceite', 'Instrumentação e aquisição de dados', 'Correlação ensaio × simulação', 'Acompanhamento de protótipos'],
+    href: '/servicos/prototipagem-e-ensaios',
+    linkLabel: 'Ver o serviço de prototipagem e ensaios',
+  },
+];
+---
+
+<ul class="border-b border-linha">
+  {
+    disciplines.map((d) => (
+      <li class="grid gap-y-4 border-t border-linha py-8 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:gap-x-10">
+        <div>
+          <h3 class="text-h4">{d.title}</h3>
+          <p class="mt-3 max-w-[54ch] text-grafite/85">{d.text}</p>
+          <p class="mt-4 text-caption">
+            <a href={d.href}>{d.linkLabel}</a>
+          </p>
+        </div>
+        <ul class="data self-start text-[0.9375rem] md:pt-2" aria-label={`${d.title}: inclui`}>
+          {d.includes.map((item) => (
+            <li class="border-l border-linha py-1 pl-3">{item}</li>
+          ))}
+        </ul>
+      </li>
+    ))
+  }
+</ul>

@@ -1,0 +1,62 @@
+---
+/**
+ * Linha do tempo vertical do processo (PLAN.md §4.1, §7). A numeração é legítima: é uma sequência real.
+ *
+ * Construção: a linha vertical é a borda esquerda (1px, border-linha) da coluna de conteúdo de cada etapa;
+ * as bordas se encadeiam numa linha contínua. O marcador quadrado e o número ficam centrados na
+ * primeira linha do título (0,6 × tamanho de h3, já que a entrelinha de h3 é 1,2), então os três se alinham.
+ * Sem interação: todo o conteúdo fica visível, o que serve melhor a quem compara prazos e entregáveis.
+ */
+import { processSteps } from '@/lib/process';
+
+const lineBox = 'calc(var(--text-h3) * 1.2)';
+---
+
+<ol class="grid-site" aria-label="Etapas do processo">
+  {
+    processSteps.map((step, i) => {
+      const last = i === processSteps.length - 1;
+      return (
+        <li class="col-span-12 grid grid-cols-subgrid">
+          <p
+            class="data col-span-2 font-light text-grafite lg:col-span-1"
+            style={`font-size: var(--text-h2); line-height: ${lineBox};`}
+            aria-hidden="true"
+          >
+            {step.n}
+          </p>
+          <div class:list={['relative col-span-10 border-l border-linha pl-6 md:pl-10 lg:col-span-11', last ? 'pb-2' : 'pb-16 md:pb-24']}>
+            <span
+              aria-hidden="true"
+              class="absolute -left-[5px] h-[9px] w-[9px] border border-grafite bg-aluminio"
+              style={`top: calc(${lineBox} / 2 - 4.5px);`}
+            />
+            <div class="grid gap-y-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:gap-x-16">
+              <div>
+                <h2 class="wdth-100 text-h3 font-semibold tracking-normal">{step.title}</h2>
+                <p class="mt-3 max-w-[52ch] text-lead">{step.summary}</p>
+                <p class="mt-4 max-w-[62ch] text-grafite/85">{step.detail}</p>
+              </div>
+              <dl class="space-y-6 border-t border-linha pt-5 lg:border-t-0 lg:pt-2">
+                <div>
+                  <dt class="text-caption text-ferramenta-escuro">Entregáveis</dt>
+                  <dd>
+                    <ul class="mt-2 divide-y divide-linha border-y border-linha">
+                      {step.deliverables.map((d) => (
+                        <li class="py-2">{d}</li>
+                      ))}
+                    </ul>
+                  </dd>
+                </div>
+                <div>
+                  <dt class="text-caption text-ferramenta-escuro">Duração típica</dt>
+                  <dd class="data mt-1 text-lead">{step.duration}</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+        </li>
+      );
+    })
+  }
+</ol>

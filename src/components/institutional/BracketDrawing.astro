@@ -1,0 +1,133 @@
+---
+/**
+ * Desenho técnico em SVG inline (substitui a foto das instalações até haver fotografia real).
+ * Suporte em L de 120 × 80 × 80 mm, chapa de 10 mm, furo Ø16 na aba e 2 furos Ø10 na base.
+ * Vistas ortogonais no 1º diedro (ABNT/ISO E): frontal, lateral esquerda à direita, superior abaixo.
+ * Escala do desenho: 1 mm = 1,4 unidade do viewBox. Linhas: visível 1.5, oculta tracejada, de centro traço-ponto.
+ * O wrapper tem data-measure para ativar a retícula de medição.
+ */
+interface Props {
+  class?: string;
+}
+const { class: cls = '' } = Astro.props;
+---
+
+<figure data-measure class={`text-grafite ${cls}`}>
+  <svg
+    viewBox="0 0 420 360"
+    class="h-auto w-full"
+    role="img"
+    aria-labelledby="desenho-suporte-titulo desenho-suporte-desc"
+    fill="none"
+    stroke="currentColor"
+    stroke-linecap="square"
+  >
+    <title id="desenho-suporte-titulo">Desenho técnico de um suporte em L</title>
+    <desc id="desenho-suporte-desc">
+      Três vistas ortogonais de um suporte em L com 120 mm de largura, 80 mm de altura e 80 mm de profundidade, chapa de 10 mm, um furo
+      de 16 mm de diâmetro na aba vertical e dois furos de 10 mm na base, espaçados 70 mm entre centros.
+    </desc>
+    <defs>
+      <marker id="cota-seta" viewBox="0 0 8 6" refX="8" refY="3" markerWidth="8" markerHeight="6" orient="auto-start-reverse">
+        <path d="M0 0 L8 3 L0 6 Z" fill="currentColor" stroke="none"></path>
+      </marker>
+    </defs>
+
+    <!-- Vista frontal -->
+    <g stroke-width="1.5">
+      <rect x="40" y="40" width="168" height="112"></rect>
+      <line x1="40" y1="138" x2="208" y2="138"></line>
+      <circle cx="124" cy="82" r="11.2"></circle>
+    </g>
+    <g stroke-width="1" stroke-dasharray="4 3">
+      <line x1="68" y1="138" x2="68" y2="152"></line>
+      <line x1="82" y1="138" x2="82" y2="152"></line>
+      <line x1="166" y1="138" x2="166" y2="152"></line>
+      <line x1="180" y1="138" x2="180" y2="152"></line>
+    </g>
+    <g stroke-width="0.75" stroke-dasharray="12 3 2 3" opacity="0.7">
+      <line x1="104" y1="82" x2="144" y2="82"></line>
+      <line x1="124" y1="62" x2="124" y2="102"></line>
+      <line x1="75" y1="132" x2="75" y2="158"></line>
+      <line x1="173" y1="132" x2="173" y2="158"></line>
+    </g>
+
+    <!-- Vista lateral esquerda (1º diedro: à direita da frontal) -->
+    <g stroke-width="1.5">
+      <polygon points="258,152 370,152 370,138 272,138 272,40 258,40"></polygon>
+    </g>
+    <g stroke-width="1" stroke-dasharray="4 3">
+      <line x1="258" y1="70.8" x2="272" y2="70.8"></line>
+      <line x1="258" y1="93.2" x2="272" y2="93.2"></line>
+      <line x1="314" y1="138" x2="314" y2="152"></line>
+      <line x1="328" y1="138" x2="328" y2="152"></line>
+    </g>
+    <g stroke-width="0.75" stroke-dasharray="12 3 2 3" opacity="0.7">
+      <line x1="250" y1="82" x2="280" y2="82"></line>
+      <line x1="321" y1="132" x2="321" y2="158"></line>
+    </g>
+
+    <!-- Vista superior (1º diedro: abaixo da frontal) -->
+    <g stroke-width="1.5">
+      <rect x="40" y="202" width="168" height="112"></rect>
+      <line x1="40" y1="216" x2="208" y2="216"></line>
+      <circle cx="75" cy="265" r="7"></circle>
+      <circle cx="173" cy="265" r="7"></circle>
+    </g>
+    <g stroke-width="1" stroke-dasharray="4 3">
+      <line x1="112.8" y1="202" x2="112.8" y2="216"></line>
+      <line x1="135.2" y1="202" x2="135.2" y2="216"></line>
+    </g>
+    <g stroke-width="0.75" stroke-dasharray="12 3 2 3" opacity="0.7">
+      <line x1="124" y1="196" x2="124" y2="222"></line>
+      <line x1="63" y1="265" x2="87" y2="265"></line>
+      <line x1="75" y1="253" x2="75" y2="277"></line>
+      <line x1="161" y1="265" x2="185" y2="265"></line>
+      <line x1="173" y1="253" x2="173" y2="277"></line>
+    </g>
+
+    <!-- Cotas -->
+    <g stroke-width="0.75" opacity="0.75">
+      <!-- 120 (largura) -->
+      <line x1="40" y1="36" x2="40" y2="18"></line>
+      <line x1="208" y1="36" x2="208" y2="18"></line>
+      <line x1="40" y1="24" x2="208" y2="24" marker-start="url(#cota-seta)" marker-end="url(#cota-seta)"></line>
+      <!-- 80 (altura) -->
+      <line x1="36" y1="40" x2="16" y2="40"></line>
+      <line x1="36" y1="152" x2="16" y2="152"></line>
+      <line x1="22" y1="40" x2="22" y2="152" marker-start="url(#cota-seta)" marker-end="url(#cota-seta)"></line>
+      <!-- 80 (profundidade) -->
+      <line x1="258" y1="36" x2="258" y2="18"></line>
+      <line x1="370" y1="134" x2="370" y2="18"></line>
+      <line x1="258" y1="24" x2="370" y2="24" marker-start="url(#cota-seta)" marker-end="url(#cota-seta)"></line>
+      <!-- 70 (entre centros dos furos da base) -->
+      <line x1="75" y1="281" x2="75" y2="338"></line>
+      <line x1="173" y1="281" x2="173" y2="338"></line>
+      <line x1="75" y1="332" x2="173" y2="332" marker-start="url(#cota-seta)" marker-end="url(#cota-seta)"></line>
+      <!-- Chamada Ø16 -->
+      <polyline points="131.9,74.1 152,58 178,58"></polyline>
+      <!-- Chamada 2× Ø10 -->
+      <polyline points="178,270 220,296 254,296"></polyline>
+    </g>
+
+    <g fill="currentColor" stroke="none" class="data" font-size="11">
+      <text x="124" y="19" text-anchor="middle">120</text>
+      <text x="17" y="96" text-anchor="middle" transform="rotate(-90 17 96)">80</text>
+      <text x="314" y="19" text-anchor="middle">80</text>
+      <text x="124" y="327" text-anchor="middle">70</text>
+      <text x="155" y="53">Ø16</text>
+      <text x="222" y="291">2× Ø10</text>
+    </g>
+
+    <!-- Legenda -->
+    <g stroke-width="0.75" opacity="0.75">
+      <rect x="272" y="306" width="132" height="40"></rect>
+      <line x1="272" y1="326" x2="404" y2="326"></line>
+    </g>
+    <g fill="currentColor" stroke="none" class="data" font-size="10">
+      <text x="280" y="320">Vistas ortogonais, 1º diedro</text>
+      <text x="280" y="340">Cotas em mm</text>
+    </g>
+  </svg>
+  <figcaption class="mt-3 text-caption text-ferramenta-escuro">Suporte em L em três vistas: frontal, lateral esquerda e superior.</figcaption>
+</figure>

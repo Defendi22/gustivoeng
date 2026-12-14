@@ -1,0 +1,196 @@
+/*
+ * Gustivo Engenharia: tokens e base tipográfica.
+ * Fonte da verdade: PLAN.md §2 (conceito "tolerância").
+ * Regra de ouro: o gradiente de revenido NÃO vira fundo de seção nem preenchimento de botão.
+ */
+@import '@fontsource-variable/archivo/wdth.css';
+@import 'tailwindcss';
+
+@theme {
+  /* Cores (PLAN.md §2.2) */
+  --color-aluminio: #e4e6e8;
+  --color-aluminio-claro: #f2f3f4;
+  --color-grafite: #1c2126;
+  --color-anodizado: #14233a;
+  --color-ferramenta: #6b737c;        /* somente texto >= 18px sobre alumínio */
+  --color-ferramenta-escuro: #59616a; /* texto secundário pequeno (AA) */
+  --color-linha: rgb(107 115 124 / 0.4); /* linhas de cota e construção */
+  --color-revenido-palha: #c9a65a;
+  --color-revenido-bronze: #9a6b3f;
+  --color-revenido-violeta: #5b4a8c;
+  --color-revenido-azul: #3e6fa8;
+
+  /* Tipografia (PLAN.md §2.3) */
+  --font-sans: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
+
+  /* Escala 1.25: 14 · 17 · 21 · 27 · 33 · 42 · 52 · 66 · 82 */
+  --text-caption: 0.875rem;                        /* 14 */
+  --text-caption--line-height: 1.45;
+  --text-body: clamp(1.0625rem, 1rem + 0.2vw, 1.125rem); /* 17–18 */
+  --text-body--line-height: 1.6;
+  --text-lead: 1.3125rem;                          /* 21 */
+  --text-lead--line-height: 1.5;
+  --text-h4: 1.6875rem;                            /* 27 */
+  --text-h4--line-height: 1.25;
+  --text-h3: clamp(1.6875rem, 1.4rem + 1vw, 2.0625rem); /* 27–33 */
+  --text-h3--line-height: 1.2;
+  --text-h2: clamp(2.0625rem, 1.5rem + 2vw, 3.25rem);   /* 33–52 */
+  --text-h2--line-height: 1.1;
+  --text-h1: clamp(2.625rem, 1.6rem + 3.6vw, 5.125rem); /* 42–82 */
+  --text-h1--line-height: 1.02;
+
+  /* Cantos: 2px em campos e botões, 0 em imagens */
+  --radius-ui: 2px;
+
+  /* Margem lateral do grid */
+  --spacing-gutter: 6vw;
+}
+
+/* Gradiente de revenido: usar SOMENTE em mapa de tensões, foco e um traço por página */
+:root {
+  --revenido: linear-gradient(90deg, #c9a65a 0%, #9a6b3f 33%, #5b4a8c 66%, #3e6fa8 100%);
+  --focus-ring: #5b4a8c;
+  color-scheme: light;
+}
+
+/* Utilitários de largura do eixo wdth */
+@utility wdth-75 {
+  font-stretch: 75%;
+}
+@utility wdth-100 {
+  font-stretch: 100%;
+}
+@utility wdth-125 {
+  font-stretch: 125%;
+}
+
+/* Dados e especificações: condensada + números tabulares (substitui fonte mono) */
+@utility data {
+  font-stretch: 75%;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+
+/* Grid de 12 colunas com margens de 6vw */
+@utility grid-site {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: clamp(1rem, 2vw, 2rem);
+  padding-inline: var(--spacing-gutter);
+}
+
+/* Traço de revenido (um por página) */
+@utility traco-revenido {
+  height: 2px;
+  background: var(--revenido);
+}
+
+/* Seção escura (grafite carbono) */
+@utility secao-escura {
+  background-color: var(--color-grafite);
+  color: var(--color-aluminio-claro);
+  --focus-ring: #c9a65a;
+}
+
+@layer base {
+  html {
+    background: var(--color-aluminio);
+    color: var(--color-grafite);
+    font-family: var(--font-sans);
+    font-size: 100%;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    font-size: var(--text-body);
+    line-height: 1.6;
+    font-stretch: 100%;
+    font-weight: 400;
+  }
+
+  h1,
+  h2 {
+    font-stretch: 125%;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  h1 {
+    font-size: var(--text-h1);
+    line-height: var(--text-h1--line-height);
+    font-weight: 350;
+  }
+  h2 {
+    font-size: var(--text-h2);
+    line-height: var(--text-h2--line-height);
+  }
+  h3 {
+    font-size: var(--text-h3);
+    line-height: var(--text-h3--line-height);
+    font-stretch: 100%;
+    font-weight: 600;
+    text-wrap: balance;
+  }
+  h4 {
+    font-size: var(--text-lead);
+    line-height: 1.35;
+    font-weight: 600;
+  }
+  p {
+    text-wrap: pretty;
+  }
+
+  a {
+    color: inherit;
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 3px;
+    border-radius: var(--radius-ui);
+  }
+
+  ::selection {
+    background: var(--color-anodizado);
+    color: var(--color-aluminio-claro);
+  }
+
+  img,
+  video,
+  canvas {
+    border-radius: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  @media (prefers-contrast: more) {
+    :root {
+      --color-ferramenta: #3f464d;
+      --color-linha: rgb(28 33 38 / 0.8);
+    }
+  }
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}

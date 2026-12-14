@@ -1,0 +1,67 @@
+[
+  {
+    "id": "automotiva",
+    "title": "Automotiva",
+    "order": 1,
+    "areas": "Chassis, suspensão, powertrain, NVH",
+    "headline": "Componentes automotivos que passam na validação do OEM na primeira rodada.",
+    "intro": "Trabalhamos com montadoras e fornecedores Tier 1 em componentes estruturais e de chassis. Conhecemos o ciclo de validação do OEM e projetamos para chegar ao ensaio de durabilidade com margem, não com sorte.",
+    "problems": [
+      "Reduzir massa de componentes de suspensão sem perder vida em fadiga",
+      "Antecipar falhas de durabilidade antes do protótipo físico",
+      "Resolver ruído e vibração (NVH) causados por modos estruturais",
+      "Adaptar componentes a novas plataformas elétricas, com mais massa e torque instantâneo"
+    ],
+    "standards": [
+      { "code": "IATF 16949", "description": "Requisitos de qualidade da cadeia automotiva que orientam a documentação de projeto" },
+      { "code": "ASME Y14.5 / ISO GPS", "description": "Dimensionamento e tolerâncias geométricas" },
+      { "code": "SAE J2562", "description": "Referência para ensaios de durabilidade de componentes de suspensão" },
+      { "code": "VDA 6.3", "description": "Auditoria de processo, usada por montadoras europeias" }
+    ],
+    "services": ["projeto-mecanico", "simulacao", "fadiga-e-durabilidade", "otimizacao-topologica", "prototipagem-e-ensaios"],
+    "illustrative": true
+  },
+  {
+    "id": "aeroespacial",
+    "title": "Aeroespacial",
+    "order": 2,
+    "areas": "Estruturas, suportes, fixações, térmica",
+    "headline": "Estruturas aeroespaciais leves, rastreáveis e prontas para certificação.",
+    "intro": "Em aeronáutica, cada grama custa combustível e cada cálculo precisa ser rastreável. Entregamos estruturas secundárias, suportes e fixações com memória de cálculo que resiste à revisão do cliente e da autoridade.",
+    "problems": [
+      "Reduzir massa de suportes sem perder rigidez",
+      "Documentar margens de segurança para revisão de certificação",
+      "Projetar peças para manufatura aditiva em titânio e alumínio",
+      "Avaliar comportamento térmico de componentes próximos a fontes de calor"
+    ],
+    "standards": [
+      { "code": "EASA CS-25 / FAA Part 25", "description": "Requisitos estruturais para aeronaves de transporte" },
+      { "code": "MMPDS", "description": "Propriedades admissíveis de materiais metálicos" },
+      { "code": "RTCA DO-160", "description": "Condições ambientais e de vibração para equipamentos embarcados" },
+      { "code": "AS9100", "description": "Requisitos de qualidade da cadeia aeroespacial que orientam a documentação de projeto" }
+    ],
+    "services": ["projeto-mecanico", "simulacao", "otimizacao-topologica", "fadiga-e-durabilidade", "engenharia-reversa"],
+    "illustrative": true
+  },
+  {
+    "id": "mecanica",
+    "title": "Mecânica",
+    "order": 3,
+    "areas": "Máquinas, dispositivos, ferramental",
+    "headline": "Máquinas e dispositivos que funcionam na linha de produção, e não só no CAD.",
+    "intro": "Projetamos máquinas especiais, dispositivos de fixação e ferramental para a indústria. Pensamos na operação, na manutenção e na segurança do operador desde o primeiro esboço.",
+    "problems": [
+      "Projetar dispositivos de fixação com repetibilidade de posicionamento",
+      "Adequar máquinas existentes aos requisitos de segurança",
+      "Recuperar a documentação de equipamentos antigos",
+      "Reduzir o tempo de setup de ferramental"
+    ],
+    "standards": [
+      { "code": "NR-12", "description": "Segurança no trabalho em máquinas e equipamentos" },
+      { "code": "ABNT NBR ISO 12100", "description": "Apreciação e redução de riscos em máquinas" },
+      { "code": "ASME Y14.5 / ISO GPS", "description": "Dimensionamento e tolerâncias geométricas" }
+    ],
+    "services": ["projeto-mecanico", "simulacao", "engenharia-reversa", "prototipagem-e-ensaios"],
+    "illustrative": true
+  }
+]

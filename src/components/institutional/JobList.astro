@@ -1,0 +1,39 @@
+---
+/**
+ * Lista tipográfica de vagas abertas (/carreiras). Cada título leva à página da vaga.
+ */
+import type { CollectionEntry } from 'astro:content';
+import { formatDatePtBr, isoDate } from './format';
+
+interface Props {
+  jobs: CollectionEntry<'jobs'>[];
+}
+const { jobs } = Astro.props;
+---
+
+<ul class="border-b border-linha">
+  {
+    jobs.map((job) => (
+      <li class="grid gap-y-5 border-t border-linha py-8 md:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] md:gap-x-12">
+        <div>
+          <h3 class="text-h4 font-semibold">
+            <a href={`/carreiras/${job.id}`} class="no-underline hover:underline">
+              {job.data.title}
+            </a>
+          </h3>
+          <p class="mt-3 max-w-[58ch] text-grafite/85">{job.data.summary}</p>
+        </div>
+        <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-5 gap-y-1.5 self-start text-[0.9375rem] md:pt-1.5">
+          <dt class="text-ferramenta-escuro">Local</dt>
+          <dd>{job.data.location}</dd>
+          <dt class="text-ferramenta-escuro">Regime</dt>
+          <dd>{job.data.type}</dd>
+          <dt class="text-ferramenta-escuro">Publicada</dt>
+          <dd class="data">
+            <time datetime={isoDate(job.data.posted)}>{formatDatePtBr(job.data.posted)}</time>
+          </dd>
+        </dl>
+      </li>
+    ))
+  }
+</ul>

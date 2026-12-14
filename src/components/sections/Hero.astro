@@ -1,0 +1,81 @@
+---
+/**
+ * Hero da home (PLAN.md §4.1–4.2). Sem props: a página só faz <Hero />.
+ *
+ * - Texto em 5 colunas (HTML estático, é o LCP), visualizador em 7: assimétrico, nada centralizado.
+ * - H1: a largura (eixo wdth) vai de 75% a 125% uma única vez, junto com a montagem da peça 3D.
+ *   O texto visível fica sobre um "molde" invisível já em 125%, então a animação não desloca nada (CLS 0).
+ *   Sem JS ou com prefers-reduced-motion, o H1 já nasce em 125%.
+ * - O visualizador reserva a caixa com aspect-ratio; a ilha hidrata com client:visible e só depois,
+ *   em tempo ocioso, baixa o chunk de three.js. Até lá, pôster SVG gerado no build.
+ */
+import Button from '@/components/ui/Button.astro';
+import HeroViewer from '@/components/three/HeroViewer';
+import { getHeroData } from '@/components/three/heroData';
+
+const H1 = 'Engenharia mecânica para o que precisa funcionar sob carga.';
+const { parts, posters, initialSector } = getHeroData();
+---
+
+<section class="hero grid-site items-start gap-y-10 pt-10 pb-20 sm:pt-14 lg:pt-20 lg:pb-28" aria-labelledby="hero-titulo">
+  <div class="col-span-12 lg:col-span-5 lg:pt-8">
+    <script is:inline>
+      (function () {
+        var d = document.documentElement;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        d.classList.add('hero-armed');
+        var go = function () {
+          d.classList.add('hero-go');
+        };
+        window.addEventListener('gustivo:hero-ready', go, { once: true });
+        window.setTimeout(go, 1400);
+      })();
+    </script>
+    <h1 id="hero-titulo" class="hero-h1 relative">
+      <span class="hero-h1-molde block" aria-hidden="true">{H1}</span>
+      <span class="hero-h1-texto absolute inset-0 block">{H1}</span>
+    </h1>
+    <p class="mt-8 max-w-[36ch] text-lead text-ferramenta-escuro">
+      Projeto, simulação e validação de componentes para os setores automotivo e aeroespacial.
+    </p>
+    <div class="mt-10 flex flex-wrap gap-3">
+      <Button href="/contato">Enviar briefing técnico</Button>
+      <Button href="/projetos" variant="secondary">Ver projetos</Button>
+    </div>
+  </div>
+
+  <div class="col-span-12 lg:col-span-7">
+    <HeroViewer client:visible parts={parts} initialSector={initialSector}>
+      <Fragment slot="aeroespacial" set:html={posters.aeroespacial.svg} />
+      <Fragment slot="automotiva" set:html={posters.automotiva.svg} />
+    </HeroViewer>
+  </div>
+</section>
+
+<style>
+  .hero-h1 {
+    /* A coluna de 5/12 precisa caber "Engenharia" em largura 125%. */
+    font-size: clamp(2.25rem, 0.8rem + 3.2vw, 4rem);
+    line-height: 1.04;
+  }
+  .hero-h1-molde {
+    visibility: hidden;
+    font-stretch: 125%;
+  }
+  .hero-h1-texto {
+    font-stretch: 125%;
+  }
+  :global(html.hero-armed) .hero-h1-texto {
+    font-stretch: 75%;
+  }
+  :global(html.hero-armed.hero-go) .hero-h1-texto {
+    font-stretch: 125%;
+    transition: font-stretch 1100ms cubic-bezier(0.16, 0.84, 0.24, 1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(html.hero-armed) .hero-h1-texto {
+      font-stretch: 125%;
+      transition: none;
+    }
+  }
+</style>

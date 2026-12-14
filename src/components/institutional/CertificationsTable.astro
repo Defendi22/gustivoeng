@@ -1,0 +1,37 @@
+---
+/**
+ * Tabela de certificações. Só é renderizada pela página quando `certifications` (src/lib/quality.ts)
+ * tiver itens. Nunca preencher com certificação que a Gustivo não possua (PLAN.md §3 e §8).
+ */
+import { certifications } from '@/lib/quality';
+
+type Certification = (typeof certifications)[number];
+interface Props {
+  items: Certification[];
+}
+const { items } = Astro.props;
+---
+
+<div class="overflow-x-auto">
+  <table class="w-full border-collapse text-left">
+    <caption class="sr-only">Certificações vigentes</caption>
+    <thead>
+      <tr class="border-b border-grafite text-caption text-ferramenta-escuro">
+        <th scope="col" class="py-3 pr-6 font-normal">Norma</th>
+        <th scope="col" class="py-3 pr-6 font-normal">Escopo</th>
+        <th scope="col" class="py-3 font-normal">Válida até</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        items.map((c) => (
+          <tr class="border-b border-linha align-top">
+            <th scope="row" class="data py-4 pr-6 font-medium whitespace-nowrap">{c.code}</th>
+            <td class="py-4 pr-6 text-grafite/85">{c.scope}</td>
+            <td class="data py-4 whitespace-nowrap">{c.validUntil}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>

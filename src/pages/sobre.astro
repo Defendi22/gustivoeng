@@ -1,0 +1,75 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Button from '@/components/ui/Button.astro';
+import BracketDrawing from '@/components/institutional/BracketDrawing.astro';
+import DisciplineList from '@/components/institutional/DisciplineList.astro';
+import TeamSection from '@/components/institutional/TeamSection.astro';
+---
+
+<BaseLayout
+  title="Sobre"
+  description="Engenharia mecânica para os setores automotivo e aeroespacial: projeto, simulação e ensaio conduzidos pelo mesmo time pequeno e sênior."
+>
+  <section class="grid-site gap-y-12 pb-16 pt-16 md:pb-24 md:pt-24">
+    <div class="col-span-12 lg:col-span-6">
+      <h1>Engenheiros que simulam e validam o que projetam.</h1>
+      <p class="mt-6 max-w-[52ch] text-lead text-grafite/85">
+        A Gustivo Engenharia projeta e verifica componentes mecânicos para os setores automotivo e aeroespacial. O mesmo time que calcula
+        a peça acompanha o protótipo e o ensaio que confirmam o cálculo.
+      </p>
+      {/* TODO: conteúdo real da Gustivo (PLAN §7): história da empresa (fundação, origem, marcos) confirmada pela Gustivo. */}
+    </div>
+    <div class="col-span-12 self-end lg:col-span-5 lg:col-start-8">
+      {/* TODO: conteúdo real da Gustivo (PLAN §7): substituir ou complementar com fotografia das instalações. */}
+      <BracketDrawing />
+    </div>
+  </section>
+
+  <section class="grid-site gap-y-8 border-t border-linha py-16 md:py-20" aria-labelledby="como-trabalhamos">
+    <div class="col-span-12 lg:col-span-4">
+      <h2 id="como-trabalhamos" class="wdth-100 text-h3 font-semibold tracking-normal">Como trabalhamos</h2>
+    </div>
+    <div class="col-span-12 space-y-5 lg:col-span-6 lg:col-start-6">
+      <p>
+        Cada projeto tem um time pequeno e sênior, definido no briefing. Quem participa da primeira conversa técnica conduz as análises e
+        responde pelo relatório até a entrega.
+      </p>
+      <p>
+        Simulação e ensaio ficam sob a mesma responsabilidade. Um modelo numérico só está concluído quando suas premissas foram
+        verificadas, e sempre que há medição comparamos os dois resultados e reportamos o desvio.
+      </p>
+      <p>
+        Escrevemos o que sabemos e o que ainda não sabemos. Premissas, simplificações e limites de validade entram no relatório com o mesmo
+        peso dos resultados.
+      </p>
+    </div>
+  </section>
+
+  <section class="grid-site gap-y-8 border-t border-linha py-16 md:py-20" aria-labelledby="estrutura">
+    <div class="col-span-12 lg:col-span-4">
+      <h2 id="estrutura" class="wdth-100 text-h3 font-semibold tracking-normal">Estrutura</h2>
+      <p class="mt-4 max-w-[38ch] text-grafite/85">Três disciplinas que trabalham sobre o mesmo modelo e o mesmo histórico de revisões.</p>
+    </div>
+    <div class="col-span-12 lg:col-span-7 lg:col-start-6">
+      {/* TODO: conteúdo real da Gustivo (PLAN §7): softwares utilizados e infraestrutura de ensaio (própria ou de laboratórios parceiros). */}
+      <DisciplineList />
+    </div>
+  </section>
+
+  <TeamSection />
+
+  <section class="border-t border-linha">
+    <div class="grid-site gap-y-8 py-20 md:py-24">
+      <div class="col-span-12 lg:col-span-6">
+        <h2>Tem um problema de engenharia para resolver?</h2>
+        <p class="mt-5 max-w-[52ch] text-lead text-grafite/85">
+          Conte o problema, as cargas e o prazo. Se você é engenheiro e quer trabalhar com a gente, veja as vagas abertas.
+        </p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <Button href="/contato">Enviar briefing técnico</Button>
+          <Button href="/carreiras" variant="secondary">Ver vagas abertas</Button>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

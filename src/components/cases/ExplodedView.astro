@@ -1,0 +1,300 @@
+---
+/**
+ * Vista explodida da montagem (PLAN.md §4.3), só na página de case.
+ *
+ * Escolha: desenho em SVG por camadas + GSAP ScrollTrigger, e não three.js.
+ * - O resto da página já fala a linguagem do desenho técnico 2D (vistas ortogonais, linhas ocultas,
+ *   linhas de centro); uma vista lateral explodida com balões e lista de componentes é o documento
+ *   que um engenheiro reconhece.
+ * - Custo: ~45 KB gzip (gsap + ScrollTrigger, carregados sob demanda perto da seção) contra
+ *   ~250 KB de three + R3F para quatro primitivas. O HTML do servidor já traz o estado explodido,
+ *   então sem JS ou com prefers-reduced-motion a vista aparece completa, sem pin.
+ * - Rótulos são texto real (legíveis por leitor de tela pela lista de componentes) e as linhas de
+ *   chamada acompanham as peças sem projeção 3D → 2D.
+ *
+ * Coordenadas: viewBox 640 × 340, vista lateral (olhal de perfil). O HTML sai no estado explodido;
+ * o script anima de "montado" (deslocamento zero) para explodido conforme o scroll.
+ */
+import type { CaseEntry } from './data';
+
+interface Props {
+  assembly: NonNullable<CaseEntry['data']['assembly']>;
+  title: string;
+}
+
+const { assembly, title } = Astro.props;
+
+type Role = 'bracket' | 'bushing' | 'pin' | 'fasteners';
+const ORDER: Role[] = ['bracket', 'bushing', 'pin', 'fasteners'];
+const detect = (name: string): Role | undefined => {
+  const n = name.toLowerCase();
+  if (/suporte|bracket|olhal/.test(n)) return 'bracket';
+  if (/bucha|bushing/.test(n)) return 'bushing';
+  if (/pino|\bpin\b/.test(n)) return 'pin';
+  if (/fixador|parafuso|rebite|porca|fastener|bolt/.test(n)) return 'fasteners';
+  return undefined;
+};
+const used = new Set<Role>();
+const items = assembly.map((a, i) => {
+  let role = detect(a.name);
+  if (!role || used.has(role)) role = ORDER.find((r) => !used.has(r));
+  if (role) used.add(role);
+  return { ...a, n: i + 1, role };
+});
+
+type Part = { dx: number; dy: number; start: number; dur: number; anchor: [number, number]; balloon: [number, number] };
+const parts: Record<Role, Part> = {
+  fasteners: { dx: 0, dy: -130, start: 0, dur: 0.4, anchor: [418, 264], balloon: [458, 232] },
+  pin: { dx: -290, dy: 0, start: 0.12, dur: 0.5, anchor: [305, 86], balloon: [336, 40] },
+  bushing: { dx: -150, dy: 0, start: 0.42, dur: 0.45, anchor: [316, 136], balloon: [346, 222] },
+  bracket: { dx: 0, dy: 0, start: 0, dur: 0, anchor: [360, 200], balloon: [470, 190] },
+};
+
+const R = 13;
+const leader = (p: Part) => {
+  const [ax, ay] = p.anchor;
+  const [bx, by] = p.balloon;
+  const len = Math.hypot(bx - ax, by - ay);
+  return { x1: ax, y1: ay, x2: bx - ((bx - ax) / len) * R, y2: by - ((by - ay) / len) * R };
+};
+const tf = (p: Part) => (p.dx || p.dy ? `translate(${p.dx} ${p.dy})` : undefined);
+const labelled = items.filter((i): i is typeof i & { role: Role } => Boolean(i.role));
+
+const ve = 'non-scaling-stroke';
+const hidden = '6 4';
+const center = '16 3 2 3';
+const phantom = '18 3 2 3 2 3';
+const solid = 'fill-aluminio-claro';
+---
+
+<section class="py-20 lg:py-28" data-exploded aria-labelledby="vista-explodida">
+  <div class="grid-site gap-y-4">
+    <h2 id="vista-explodida" class="col-span-12 text-h3 lg:col-span-3">Vista explodida</h2>
+    <div class="col-span-12 max-w-[62ch] lg:col-span-7">
+      <p>
+        Cada componente aparece afastado ao longo do próprio eixo de montagem: o pino e a bucha saem pelo eixo do olhal, os
+        fixadores saem pela vertical do flange.
+      </p>
+      <p class="mt-2 text-caption text-ferramenta-escuro" data-exploded-hint hidden>
+        A montagem se separa conforme você rola a página.
+      </p>
+    </div>
+  </div>
+
+  <div class="grid-site mt-10 items-center gap-y-8 lg:py-4" data-exploded-stage>
+    <figure class="col-span-12 min-w-0 lg:col-span-8" data-exploded-figure>
+      <div class="border border-linha bg-aluminio-claro p-3 sm:p-6" data-measure>
+        <svg
+          viewBox="0 0 640 340"
+          class="block h-auto w-full text-grafite"
+          fill="none"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          role="img"
+          aria-labelledby="ve-title ve-desc"
+          focusable="false"
+        >
+          <title id="ve-title">Vista explodida: {title}</title>
+          <desc id="ve-desc">
+            Vista lateral esquemática. {labelled.map((i) => `${i.n}: ${i.name}, ${i.material}`).join('. ')}.
+          </desc>
+
+          <!-- Estrutura adjacente (linha fantasma) -->
+          <rect x="200" y="300" width="280" height="18" stroke-width="1" stroke-dasharray={phantom} vector-effect={ve} opacity="0.6" />
+          <path d="M265 300 V318 M275 300 V318 M405 300 V318 M415 300 V318" stroke-width="1" stroke-dasharray={hidden} vector-effect={ve} opacity="0.5" />
+
+          <!-- Pino (por baixo: dentro da bucha quando montado) -->
+          <g data-part data-dx={parts.pin.dx} data-dy={parts.pin.dy} data-start={parts.pin.start} data-dur={parts.pin.dur} transform={tf(parts.pin)}>
+            <path class={solid} d="M298 89 Q298 86 301 86 H312 V134 H301 Q298 134 298 131 Z" stroke-width="1.5" vector-effect={ve} />
+            <path class={solid} d="M312 94 H388 L392 98 V122 L388 126 H312 Z" stroke-width="1.5" vector-effect={ve} />
+            <path d="M380 94 V126 M386 94 V126" stroke-width="1" stroke-dasharray="3 3" vector-effect={ve} opacity="0.7" />
+          </g>
+
+          <!-- Bucha flangeada -->
+          <g data-part data-dx={parts.bushing.dx} data-dy={parts.bushing.dy} data-start={parts.bushing.start} data-dur={parts.bushing.dur} transform={tf(parts.bushing)}>
+            <rect class={solid} x="312" y="84" width="8" height="52" stroke-width="1.5" vector-effect={ve} />
+            <rect class={solid} x="320" y="90" width="40" height="40" stroke-width="1.5" vector-effect={ve} />
+            <path d="M312 94 H360 M312 126 H360" stroke-width="1" stroke-dasharray={hidden} vector-effect={ve} opacity="0.7" />
+          </g>
+
+          <!-- Fixadores (parafusos de cabeça cilíndrica) -->
+          <g data-part data-dx={parts.fasteners.dx} data-dy={parts.fasteners.dy} data-start={parts.fasteners.start} data-dur={parts.fasteners.dur} transform={tf(parts.fasteners)}>
+            {
+              [270, 410].map((x) => (
+                <g>
+                  <rect class={solid} x={x - 5} y="276" width="10" height="42" stroke-width="1.5" vector-effect={ve} />
+                  <path d={`M${x - 3.5} 294 V318 M${x + 3.5} 294 V318`} stroke-width="1" vector-effect={ve} opacity="0.6" />
+                  <rect class={solid} x={x - 9} y="260" width="18" height="16" stroke-width="1.5" vector-effect={ve} />
+                  <path d={`M${x - 4} 260 V268 M${x + 4} 260 V268`} stroke-width="1" stroke-dasharray="3 2" vector-effect={ve} opacity="0.7" />
+                </g>
+              ))
+            }
+          </g>
+
+          <!-- Suporte (fixo, por cima do que fica dentro dele) -->
+          <g>
+            <path
+              class={solid}
+              d="M250 300 V276 H306 Q320 276 320 262 V72 Q320 68 324 68 H356 Q360 68 360 72 V262 Q360 276 374 276 H430 V300 Z"
+              stroke-width="1.5"
+              vector-effect={ve}
+            />
+            <path d="M320 90 H360 M320 130 H360" stroke-width="1" stroke-dasharray={hidden} vector-effect={ve} opacity="0.7" />
+            <path d="M265 276 V300 M275 276 V300 M405 276 V300 M415 276 V300" stroke-width="1" stroke-dasharray={hidden} vector-effect={ve} opacity="0.7" />
+          </g>
+
+          <!-- Eixos de montagem (traço-ponto) -->
+          <path d="M8 110 H470 M270 112 V332 M410 112 V332" stroke-width="1" stroke-dasharray={center} vector-effect={ve} opacity="0.5" />
+
+          <!-- Chamadas: balão + nome + material, deslocadas junto com cada peça -->
+          {
+            labelled.map((item) => {
+              const p = parts[item.role];
+              const l = leader(p);
+              const [bx, by] = p.balloon;
+              return (
+                <g
+                  data-part-label
+                  data-dx={p.dx}
+                  data-dy={p.dy}
+                  data-start={p.start}
+                  data-dur={p.dur}
+                  data-static={item.role === 'bracket' ? '' : undefined}
+                  transform={tf(p)}
+                >
+                  <line {...l} stroke-width="1" vector-effect={ve} />
+                  <circle cx={p.anchor[0]} cy={p.anchor[1]} r="2.5" fill="currentColor" stroke="none" />
+                  <g class="origin-center [transform-box:fill-box] max-md:scale-[1.7]">
+                    <circle class={solid} cx={bx} cy={by} r={R} stroke-width="1" vector-effect={ve} />
+                    <text x={bx} y={by + 4.5} text-anchor="middle" fill="currentColor" stroke="none" font-size="13" class="data">
+                      {item.n}
+                    </text>
+                  </g>
+                  <g class="max-md:hidden" fill="currentColor" stroke="none">
+                    <text x={bx + R + 9} y={by - 3} font-size="14" font-weight="600">
+                      {item.name}
+                    </text>
+                    <text x={bx + R + 9} y={by + 14} font-size="12.5" class="data" opacity="0.8">
+                      {item.material}
+                    </text>
+                  </g>
+                </g>
+              );
+            })
+          }
+        </svg>
+      </div>
+      <figcaption class="mt-3 text-caption text-ferramenta-escuro">
+        Vista lateral esquemática, fora de escala nos afastamentos. Os números dos balões correspondem à lista de componentes.
+      </figcaption>
+    </figure>
+
+    <div class="col-span-12 min-w-0 lg:col-span-4">
+      <table class="w-full border-collapse text-left">
+        <caption class="mb-3 text-left font-semibold">Lista de componentes</caption>
+        <thead class="border-b border-grafite">
+          <tr>
+            <th scope="col" class="py-2 pr-3 text-caption font-semibold">Item</th>
+            <th scope="col" class="py-2 pr-3 text-caption font-semibold">Componente</th>
+            <th scope="col" class="py-2 text-caption font-semibold">Material</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            items.map((i) => (
+              <tr class="border-b border-linha align-baseline">
+                <td class="data py-3 pr-3 text-ferramenta-escuro">{i.n}</td>
+                <th scope="row" class="py-3 pr-3 font-normal">
+                  {i.name}
+                </th>
+                <td class="data py-3 text-ferramenta-escuro">{i.material}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<script>
+  type Lenisish = { on: (event: 'scroll', cb: () => void) => unknown };
+  let lenisHooked = false;
+
+  const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-exploded]'));
+  sections.forEach((section) => {
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        io.disconnect();
+        setup(section);
+      },
+      { rootMargin: '600px 0px' },
+    );
+    io.observe(section);
+  });
+
+  async function setup(section: HTMLElement) {
+    // Sem movimento: o HTML já mostra o estado explodido; nada a carregar
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const [{ gsap }, { ScrollTrigger }] = await Promise.all([import('gsap'), import('gsap/ScrollTrigger')]);
+    gsap.registerPlugin(ScrollTrigger);
+
+    const lenis = (window as unknown as { __lenis?: Lenisish }).__lenis;
+    if (lenis && !lenisHooked) {
+      lenis.on('scroll', ScrollTrigger.update);
+      lenisHooked = true;
+    }
+
+    const stage = section.querySelector<HTMLElement>('[data-exploded-stage]')!;
+    const figure = section.querySelector<HTMLElement>('[data-exploded-figure]')!;
+    const hint = section.querySelector<HTMLElement>('[data-exploded-hint]');
+    const parts = Array.from(section.querySelectorAll<SVGGElement>('[data-part]'));
+    const labels = Array.from(section.querySelectorAll<SVGGElement>('[data-part-label]:not([data-static])'));
+    const num = (el: Element, k: string) => Number((el as HTMLElement | SVGElement).dataset[k] ?? 0);
+
+    const mm = gsap.matchMedia();
+    mm.add(
+      { desktop: '(min-width: 1024px)', reduce: '(prefers-reduced-motion: reduce)' },
+      (ctx) => {
+        const { desktop, reduce } = ctx.conditions as { desktop: boolean; reduce: boolean };
+        if (reduce) return;
+
+        const header = document.querySelector('header');
+        const offset = () => (header ? header.getBoundingClientRect().height : 0) + 16;
+        if (hint) hint.hidden = false;
+
+        const tl = gsap.timeline({
+          defaults: { ease: 'none' },
+          scrollTrigger: {
+            trigger: desktop ? stage : figure,
+            start: () => `top ${offset()}px`,
+            end: '+=130%',
+            pin: true,
+            scrub: true,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+          },
+        });
+
+        parts.forEach((el) => {
+          tl.fromTo(el, { x: 0, y: 0 }, { x: num(el, 'dx'), y: num(el, 'dy'), duration: num(el, 'dur') }, num(el, 'start'));
+        });
+        labels.forEach((el) => {
+          const start = num(el, 'start');
+          const dur = num(el, 'dur');
+          tl.fromTo(el, { x: 0, y: 0 }, { x: num(el, 'dx'), y: num(el, 'dy'), duration: dur }, start);
+          tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: dur * 0.4 }, start + dur * 0.6);
+        });
+        // Pausa curta no estado explodido antes de soltar o pin
+        tl.to({}, { duration: 0.15 });
+
+        return () => {
+          if (hint) hint.hidden = true;
+        };
+      },
+    );
+  }
+</script>

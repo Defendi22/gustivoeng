@@ -1,0 +1,23 @@
+---
+/** Home (PLAN.md §4.1): hero, setores, projeto em destaque, serviços, processo, qualidade e CTA final. */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Hero from '@/components/sections/Hero.astro';
+import SectorStrip from '@/components/sections/SectorStrip.astro';
+import FeaturedCase from '@/components/sections/FeaturedCase.astro';
+import ServiceList from '@/components/sections/ServiceList.astro';
+import ProcessSection from '@/components/sections/ProcessSection.astro';
+import QualityBlock from '@/components/sections/QualityBlock.astro';
+import FinalCTA from '@/components/sections/FinalCTA.astro';
+---
+
+<BaseLayout
+  description="Projeto mecânico, simulação, fadiga, otimização topológica e ensaios para os setores automotivo e aeroespacial. Um engenheiro responde em até 2 dias úteis."
+>
+  <Hero />
+  <SectorStrip />
+  <FeaturedCase />
+  <ServiceList />
+  <ProcessSection />
+  <QualityBlock />
+  <FinalCTA />
+</BaseLayout>

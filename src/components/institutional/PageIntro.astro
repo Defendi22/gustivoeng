@@ -1,0 +1,27 @@
+---
+/**
+ * Abertura das páginas institucionais: título e parágrafo à esquerda (7 colunas),
+ * coluna lateral opcional (slot "aside") deslocada à direita. Layout assimétrico, nada centralizado.
+ */
+interface Props {
+  title: string;
+  lead?: string;
+}
+const { title, lead } = Astro.props;
+const hasAside = Astro.slots.has('aside');
+---
+
+<section class="grid-site gap-y-10 pb-14 pt-16 md:pb-20 md:pt-24">
+  <div class="col-span-12 lg:col-span-7">
+    <h1>{title}</h1>
+    {lead && <p class="mt-6 max-w-[56ch] text-lead text-grafite/85">{lead}</p>}
+    <slot />
+  </div>
+  {
+    hasAside && (
+      <div class="col-span-12 self-end lg:col-span-4 lg:col-start-9">
+        <slot name="aside" />
+      </div>
+    )
+  }
+</section>

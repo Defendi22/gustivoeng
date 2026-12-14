@@ -1,0 +1,32 @@
+---
+import { footerNav, site } from '@/lib/site';
+const year = new Date().getFullYear();
+---
+
+<footer class="bg-anodizado text-aluminio-claro" style="--focus-ring:#c9a65a">
+  <div class="grid-site gap-y-12 py-16">
+    <div class="col-span-12 md:col-span-5">
+      <p class="wdth-125 text-h4 font-medium leading-tight">GUSTIVO<br /><span class="font-light">Engenharia</span></p>
+      <p class="mt-5 max-w-[38ch] text-aluminio/75">{site.description}</p>
+    </div>
+
+    <nav aria-label="Rodapé" class="col-span-6 md:col-span-3">
+      <ul class="space-y-2 text-[0.9375rem]">
+        {footerNav.map((item) => <li><a href={item.href} class="text-aluminio/85 no-underline hover:text-white hover:underline">{item.label}</a></li>)}
+      </ul>
+    </nav>
+
+    <address class="col-span-6 md:col-span-4 not-italic text-[0.9375rem] text-aluminio/85">
+      <p><a href={`mailto:${site.email}`} class="hover:text-white">{site.email}</a></p>
+      <p class="mt-1">{site.phone}</p>
+      <p class="mt-4">{site.address}</p>
+      <p class="data mt-4 text-aluminio/60">CNPJ {site.cnpj}</p>
+    </address>
+  </div>
+  <div class="border-t border-white/10">
+    <div class="flex flex-wrap items-center justify-between gap-4 px-[6vw] py-5 text-caption text-aluminio/60">
+      <p>© {year} {site.name}</p>
+      <p>Português · <span title="Versão em inglês em produção">English (em breve)</span></p>
+    </div>
+  </div>
+</footer>

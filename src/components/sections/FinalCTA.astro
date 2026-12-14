@@ -1,0 +1,18 @@
+---
+/**
+ * CTA final da home: o ÚNICO elemento centralizado do site (PLAN.md §4.1).
+ */
+import Button from '@/components/ui/Button.astro';
+import { site } from '@/lib/site';
+---
+
+<section aria-labelledby="cta-final-titulo" class="px-[6vw] py-28 text-center lg:py-40">
+  <h2 id="cta-final-titulo" class="mx-auto max-w-[20ch]">Conte o problema de engenharia.</h2>
+  <p class="mx-auto mt-6 max-w-[40ch] text-lead text-balance text-ferramenta-escuro">
+    Um engenheiro responde em até {site.responseTime}.
+  </p>
+  <Button href="/contato" class="mt-10">Enviar briefing técnico</Button>
+  <p class="mt-6 text-caption text-ferramenta-escuro">
+    Prefere e-mail? Escreva para <a href={`mailto:${site.email}`} class="text-grafite">{site.email}</a>.
+  </p>
+</section>

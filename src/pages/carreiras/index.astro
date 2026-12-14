@@ -1,0 +1,67 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Button from '@/components/ui/Button.astro';
+import PageIntro from '@/components/institutional/PageIntro.astro';
+import JobList from '@/components/institutional/JobList.astro';
+import { mailtoHref } from '@/components/institutional/format';
+import { site } from '@/lib/site';
+
+const openJobs = (await getCollection('jobs', (job) => job.data.open)).sort(
+  (a, b) => b.data.posted.getTime() - a.data.posted.getTime(),
+);
+const spontaneousHref = mailtoHref(site.email, 'Candidatura espontânea');
+---
+
+<BaseLayout
+  title="Carreiras"
+  description="Vagas abertas na Gustivo Engenharia para engenheiros e projetistas mecânicos: simulação, projeto e ensaios para os setores automotivo e aeroespacial."
+>
+  <PageIntro
+    title="Carreiras"
+    lead="Procuramos engenheiros e projetistas que gostam de conferir o que calculam. Os projetos são de componentes automotivos e aeroespaciais, em times pequenos e com revisão técnica antes de cada entrega."
+  >
+    {/* TODO: conteúdo real da Gustivo (PLAN §7): benefícios, formato de trabalho e etapas do processo seletivo. */}
+  </PageIntro>
+
+  <section class="grid-site gap-y-8 border-t border-linha py-16 md:py-20" aria-labelledby="vagas">
+    <div class="col-span-12 lg:col-span-3">
+      <h2 id="vagas" class="wdth-100 text-h3 font-semibold tracking-normal">Vagas abertas</h2>
+      {
+        openJobs.length > 0 && (
+          <p class="data mt-2 text-ferramenta-escuro">
+            {openJobs.length} {openJobs.length === 1 ? 'vaga' : 'vagas'}
+          </p>
+        )
+      }
+    </div>
+    <div class="col-span-12 lg:col-span-8 lg:col-start-5">
+      {
+        openJobs.length > 0 ? (
+          <JobList jobs={openJobs} />
+        ) : (
+          <p class="max-w-[56ch] border-t border-linha pt-6 text-grafite/85">
+            Não há vagas abertas no momento. Você pode enviar uma candidatura espontânea.
+          </p>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="grid-site gap-y-8 border-t border-linha py-16 md:py-20" aria-labelledby="espontanea">
+    <div class="col-span-12 lg:col-span-3">
+      <h2 id="espontanea" class="wdth-100 text-h3 font-semibold tracking-normal">Candidatura espontânea</h2>
+    </div>
+    <div class="col-span-12 lg:col-span-6 lg:col-start-5">
+      <p>
+        Se nenhuma vaga combina com o seu perfil, envie o currículo e um parágrafo sobre um projeto em que você trabalhou: o problema, o que
+        você fez e como verificou o resultado.
+      </p>
+      {/* TODO: conteúdo real da Gustivo (PLAN §7): prazo de retenção de currículos (LGPD) e link para a política de privacidade. */}
+      <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+        <Button href={spontaneousHref}>Enviar candidatura espontânea</Button>
+        <a href={spontaneousHref} class="text-[0.9375rem]">{site.email}</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

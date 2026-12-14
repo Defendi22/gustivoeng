@@ -1,0 +1,151 @@
+---
+/**
+ * Tabela de especificação com alternância SI ↔ imperial (PLAN.md §4.3).
+ * O HTML sai em SI; o script troca os números a partir dos valores SI em data-*.
+ * Sem JS, a alternância fica oculta e a tabela continua completa.
+ */
+import type { CaseEntry } from './data';
+import { formatChange, formatQuantityRow, isTemperatureDifference, type Quantity } from '@/lib/units';
+
+interface Props {
+  specs: CaseEntry['data']['specs'];
+  /** id único para rótulos */
+  id: string;
+}
+
+const { specs, id } = Astro.props;
+const hasBefore = specs.some((s) => typeof s.before === 'number');
+
+const rows = specs.map((s) => {
+  const delta = s.quantity === 'temperature' && isTemperatureDifference(s.label);
+  const f = formatQuantityRow([s.before, s.after], s.unit, s.quantity as Quantity, 'si', { delta });
+  // Variação percentual não tem sentido físico para temperatura absoluta (depende do zero da escala)
+  const change =
+    typeof s.before === 'number' && !(s.quantity === 'temperature' && !delta) ? formatChange(s.before, s.after) : undefined;
+  return { ...s, delta, f, change };
+});
+const hasDelta = rows.some((r) => r.delta);
+const th = 'py-3 pr-3 sm:pr-4 text-left align-bottom text-caption font-semibold';
+const num = 'data py-3.5 pr-3 sm:pr-4 text-right align-baseline whitespace-nowrap';
+---
+
+<div data-units-root>
+  <div class="mb-5 flex flex-wrap items-center gap-x-4 gap-y-2" data-units-toggle hidden>
+    <span id={`${id}-unidades`} class="text-caption text-ferramenta-escuro">Unidades</span>
+    <div role="group" aria-labelledby={`${id}-unidades`} class="inline-flex rounded-[2px] border border-grafite">
+      <button
+        type="button"
+        data-units-set="si"
+        aria-pressed="true"
+        class="min-h-11 min-w-[5.5rem] px-4 text-[0.9375rem] transition-colors aria-pressed:bg-grafite aria-pressed:text-aluminio-claro"
+      >
+        SI
+      </button>
+      <button
+        type="button"
+        data-units-set="imperial"
+        aria-pressed="false"
+        class="min-h-11 min-w-[5.5rem] border-l border-grafite px-4 text-[0.9375rem] transition-colors aria-pressed:bg-grafite aria-pressed:text-aluminio-claro"
+      >
+        Imperial
+      </button>
+    </div>
+  </div>
+
+  <div class="overflow-x-auto">
+    <table class="w-full border-collapse sm:min-w-[34rem]">
+      <caption class="sr-only">
+        Especificação{hasBefore ? ' antes e depois do projeto' : ''}, em unidades <span data-units-caption>do SI</span>
+      </caption>
+      <thead class="border-b border-grafite">
+        <tr>
+          <th scope="col" class={th}>Grandeza</th>
+          <th scope="col" class={`${th} hidden sm:table-cell`}>Unidade</th>
+          {hasBefore && <th scope="col" class={`${th} text-right`}>Antes</th>}
+          <th scope="col" class={`${th} text-right`}>{hasBefore ? 'Depois' : 'Valor'}</th>
+          {hasBefore && <th scope="col" class={`${th} text-right`}>Variação</th>}
+        </tr>
+      </thead>
+      <tbody>
+        {
+          rows.map((r) => (
+            <tr
+              class="border-b border-linha"
+              data-spec
+              data-q={r.quantity}
+              data-u={r.unit}
+              data-delta={r.delta ? '1' : '0'}
+              data-before={r.before ?? ''}
+              data-after={r.after}
+            >
+              <th scope="row" class="py-3.5 pr-4 text-left align-baseline font-normal">
+                {r.label}
+                <span class="data text-ferramenta-escuro sm:hidden">
+                  {' '}(<span data-cell="unit">{r.f.unit}</span>)
+                </span>
+              </th>
+              <td class="data hidden py-3.5 pr-4 align-baseline text-ferramenta-escuro sm:table-cell" data-cell="unit">
+                {r.f.unit}
+              </td>
+              {hasBefore && (
+                <td class={`${num} text-ferramenta-escuro`} data-cell="before">
+                  {r.f.texts[0] ?? '–'}
+                </td>
+              )}
+              <td class={`${num} font-medium`} data-cell="after">
+                {r.f.texts[1]}
+              </td>
+              {hasBefore && <td class={`${num} text-ferramenta-escuro`}>{r.change ?? '–'}</td>}
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+
+  {
+    hasDelta && (
+      <p class="mt-4 max-w-[60ch] text-caption text-ferramenta-escuro">
+        Diferenças de temperatura convertem só pelo fator 1,8 (1 °C de diferença = 1,8 °F), sem o deslocamento de 32 °F.
+      </p>
+    )
+  }
+</div>
+
+<script>
+  import { formatQuantityRow, type Quantity, type UnitSystem } from '@/lib/units';
+  import { getUnitSystem, onUnitSystemChange, setUnitSystem } from './unitPreference';
+
+  const roots = Array.from(document.querySelectorAll<HTMLElement>('[data-units-root]'));
+
+  const apply = (root: HTMLElement, system: UnitSystem) => {
+    root.querySelectorAll<HTMLButtonElement>('[data-units-set]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.unitsSet === system)));
+    const cap = root.querySelector('[data-units-caption]');
+    if (cap) cap.textContent = system === 'si' ? 'do SI' : 'imperiais';
+    root.querySelectorAll<HTMLTableRowElement>('[data-spec]').forEach((tr) => {
+      const num = (v: string | undefined) => (v === undefined || v === '' ? undefined : Number(v));
+      const f = formatQuantityRow([num(tr.dataset.before), num(tr.dataset.after)], tr.dataset.u ?? '', (tr.dataset.q ?? 'none') as Quantity, system, {
+        delta: tr.dataset.delta === '1',
+      });
+      const set = (cell: string, text: string | undefined) => {
+        if (text === undefined) return;
+        tr.querySelectorAll(`[data-cell="${cell}"]`).forEach((el) => (el.textContent = text));
+      };
+      set('unit', f.unit);
+      set('before', f.texts[0] ?? '–');
+      set('after', f.texts[1]);
+    });
+  };
+
+  if (roots.length) {
+    const initial = getUnitSystem();
+    roots.forEach((root) => {
+      root.querySelector<HTMLElement>('[data-units-toggle]')!.hidden = false;
+      root.querySelectorAll<HTMLButtonElement>('[data-units-set]').forEach((b) =>
+        b.addEventListener('click', () => setUnitSystem(b.dataset.unitsSet === 'imperial' ? 'imperial' : 'si')),
+      );
+      if (initial !== 'si') apply(root, initial);
+    });
+    onUnitSystemChange((system) => roots.forEach((root) => apply(root, system)));
+  }
+</script>

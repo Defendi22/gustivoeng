@@ -1,0 +1,78 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Button from '@/components/ui/Button.astro';
+import PracticeList from '@/components/institutional/PracticeList.astro';
+import CertificationsTable from '@/components/institutional/CertificationsTable.astro';
+import { certifications, confidentialityPractices, engineeringPractices, qualityStatement } from '@/lib/quality';
+---
+
+<BaseLayout
+  title="Qualidade e confidencialidade"
+  description="NDA desde o primeiro contato, arquivos em armazenamento privado e verificação independente de cada relatório de engenharia."
+>
+  <section class="grid-site gap-y-10 pb-16 pt-16 md:pb-24 md:pt-24">
+    <div class="col-span-12 lg:col-span-8">
+      <h1>Qualidade e confidencialidade</h1>
+      <p class="mt-8 max-w-[44ch] text-h4 font-light text-grafite">{qualityStatement}</p>
+    </div>
+  </section>
+
+  <section class="grid-site gap-y-8 border-t border-linha py-16 md:py-20" aria-labelledby="confidencialidade">
+    <div class="col-span-12 lg:col-span-4">
+      <h2 id="confidencialidade" class="wdth-100 text-h3 font-semibold tracking-normal">Confidencialidade</h2>
+      <p class="mt-4 max-w-[40ch] text-grafite/85">O que acontece com os seus modelos, desenhos e dados, do primeiro e-mail ao fim do projeto.</p>
+    </div>
+    <div class="col-span-12 lg:col-span-7 lg:col-start-6">
+      <PracticeList items={confidentialityPractices} />
+    </div>
+  </section>
+
+  <section class="grid-site gap-y-8 border-t border-linha py-16 md:py-20" aria-labelledby="verificacao">
+    <div class="col-span-12 lg:col-span-4">
+      <h2 id="verificacao" class="wdth-100 text-h3 font-semibold tracking-normal">Verificação técnica</h2>
+      <p class="mt-4 max-w-[40ch] text-grafite/85">Como conferimos um resultado antes de ele chegar ao seu time.</p>
+    </div>
+    <div class="col-span-12 lg:col-span-7 lg:col-start-6">
+      <PracticeList items={engineeringPractices} />
+    </div>
+  </section>
+
+  {
+    /* Certificações: renderizada só quando houver itens reais em src/lib/quality.ts. Nunca inventar. */
+    certifications.length > 0 && (
+      <section class="grid-site gap-y-8 border-t border-linha py-16 md:py-20" aria-labelledby="certificacoes">
+        <div class="col-span-12 lg:col-span-4">
+          <h2 id="certificacoes" class="wdth-100 text-h3 font-semibold tracking-normal">
+            Certificações
+          </h2>
+          <p class="mt-4 max-w-[40ch] text-grafite/85">Certificações vigentes, com escopo e validade.</p>
+        </div>
+        <div class="col-span-12 lg:col-span-7 lg:col-start-6">
+          <CertificationsTable items={certifications} />
+        </div>
+      </section>
+    )
+  }
+
+  <section class="secao-escura" aria-labelledby="nda">
+    <div class="grid-site gap-y-10 py-20 md:py-24">
+      <div class="col-span-12 lg:col-span-6">
+        <h2 id="nda">NDA antes do primeiro arquivo.</h2>
+      </div>
+      <div class="col-span-12 lg:col-span-5 lg:col-start-8">
+        <p class="text-aluminio/85">
+          Enviamos o nosso NDA padrão para revisão do seu jurídico ou assinamos o modelo da sua empresa. Só pedimos modelos, desenhos ou dados
+          de ensaio depois que o acordo estiver assinado pelas duas partes.
+        </p>
+        <p class="mt-4 text-aluminio/85">
+          No briefing técnico, marque a opção “Preciso de NDA antes de enviar arquivos” e descreva o problema sem anexos. Respondemos com o
+          acordo para assinatura.
+        </p>
+        {/* TODO: conteúdo real da Gustivo (PLAN §7): publicar o NDA padrão em PDF e adicionar o botão "Baixar NDA padrão". */}
+        <div class="mt-8">
+          <Button href="/contato" inverse>Solicitar NDA</Button>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,153 @@
+---
+/**
+ * Página de vaga. Decisão: geramos página para TODAS as vagas da coleção.
+ * - Vaga aberta: conteúdo completo, candidatura por e-mail e JSON-LD JobPosting.
+ * - Vaga encerrada (open: false): mantém o link compartilhado funcionando, mostra o estado
+ *   "Vaga encerrada", sai do índice (noindex), não emite JobPosting e não oferece candidatura.
+ *   Para remover a página de vez, apague a vaga de src/data/jobs.json.
+ */
+import { getCollection, type CollectionEntry } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Button from '@/components/ui/Button.astro';
+import { escapeHtml, formatDatePtBr, isoDate, mailtoHref } from '@/components/institutional/format';
+import { site } from '@/lib/site';
+
+export async function getStaticPaths() {
+  const jobs = await getCollection('jobs');
+  return jobs.map((job) => ({ params: { vaga: job.id }, props: { job } }));
+}
+
+interface Props {
+  job: CollectionEntry<'jobs'>;
+}
+const { job } = Astro.props;
+const { title, location, type, open, posted, summary, responsibilities, requirements } = job.data;
+
+const applyHref = mailtoHref(site.email, title);
+const spontaneousHref = mailtoHref(site.email, 'Candidatura espontânea');
+
+const htmlList = (items: string[]) => `<ul>${items.map((i) => `<li>${escapeHtml(i)}</li>`).join('')}</ul>`;
+const jobPosting = open
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'JobPosting',
+      title,
+      description: `<p>${escapeHtml(summary)}</p><p>Responsabilidades:</p>${htmlList(responsibilities)}<p>Requisitos:</p>${htmlList(requirements)}`,
+      datePosted: isoDate(posted),
+      employmentType: 'FULL_TIME',
+      hiringOrganization: {
+        '@type': 'Organization',
+        name: site.name,
+        sameAs: Astro.site?.toString(),
+      },
+      jobLocation: {
+        '@type': 'Place',
+        address: {
+          '@type': 'PostalAddress',
+          addressLocality: location,
+          addressCountry: 'BR',
+        },
+      },
+      directApply: false,
+    }
+  : undefined;
+---
+
+<BaseLayout
+  title={open ? `${title} · Carreiras` : `Vaga encerrada: ${title}`}
+  description={open ? summary : `Vaga encerrada na ${site.name}. Veja as vagas abertas ou envie uma candidatura espontânea.`}
+  structuredData={jobPosting}
+  noindex={!open}
+>
+  <article>
+    <header class="grid-site gap-y-10 pb-14 pt-12 md:pb-16 md:pt-16">
+      <p class="col-span-12 text-[0.9375rem]">
+        <a href="/carreiras">Todas as vagas</a>
+      </p>
+      <div class="col-span-12 lg:col-span-7">
+        <h1 class="text-h2">{title}</h1>
+        {
+          open ? (
+            <p class="mt-6 max-w-[56ch] text-lead text-grafite/85">{summary}</p>
+          ) : (
+            <p class="mt-6 max-w-[56ch] text-lead" role="status">
+              Esta vaga foi encerrada e não recebe mais candidaturas.
+            </p>
+          )
+        }
+      </div>
+      <dl class="col-span-12 grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-2 self-end border-t border-linha pt-5 text-[0.9375rem] lg:col-span-4 lg:col-start-9">
+        <dt class="text-ferramenta-escuro">Local</dt>
+        <dd>{location}</dd>
+        <dt class="text-ferramenta-escuro">Regime</dt>
+        <dd>{type}</dd>
+        <dt class="text-ferramenta-escuro">Publicada em</dt>
+        <dd class="data"><time datetime={isoDate(posted)}>{formatDatePtBr(posted)}</time></dd>
+        <dt class="text-ferramenta-escuro">Situação</dt>
+        <dd>{open ? 'Aberta' : 'Encerrada'}</dd>
+      </dl>
+    </header>
+
+    {
+      open ? (
+        <>
+          <section class="grid-site gap-y-6 border-t border-linha py-14 md:py-16" aria-labelledby="responsabilidades">
+            <h2 id="responsabilidades" class="wdth-100 col-span-12 text-h3 font-semibold tracking-normal lg:col-span-4">
+              Responsabilidades
+            </h2>
+            <ul class="col-span-12 border-b border-linha lg:col-span-7 lg:col-start-6">
+              {responsibilities.map((r) => (
+                <li class="border-t border-linha py-3.5">{r}</li>
+              ))}
+            </ul>
+          </section>
+
+          <section class="grid-site gap-y-6 border-t border-linha py-14 md:py-16" aria-labelledby="requisitos">
+            <h2 id="requisitos" class="wdth-100 col-span-12 text-h3 font-semibold tracking-normal lg:col-span-4">
+              Requisitos
+            </h2>
+            <ul class="col-span-12 border-b border-linha lg:col-span-7 lg:col-start-6">
+              {requirements.map((r) => (
+                <li class="border-t border-linha py-3.5">{r}</li>
+              ))}
+            </ul>
+          </section>
+
+          <section class="secao-escura" aria-labelledby="candidatura">
+            <div class="grid-site gap-y-8 py-16 md:py-20">
+              <h2 id="candidatura" class="col-span-12 lg:col-span-5">
+                Como se candidatar
+              </h2>
+              <div class="col-span-12 lg:col-span-6 lg:col-start-7">
+                <p class="text-aluminio/85">
+                  Envie o currículo para <a href={applyHref}>{site.email}</a> com o título da vaga no assunto. Inclua um parágrafo sobre um
+                  projeto em que você trabalhou: o problema, o que você fez e como verificou o resultado.
+                </p>
+                {/* TODO: conteúdo real da Gustivo (PLAN §7): etapas do processo seletivo e prazo de resposta. */}
+                <div class="mt-8">
+                  <Button href={applyHref} inverse>
+                    Enviar candidatura
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </section>
+        </>
+      ) : (
+        <section class="grid-site gap-y-6 border-t border-linha py-14 md:py-16">
+          <div class="col-span-12 lg:col-span-7">
+            <p class="max-w-[56ch] text-grafite/85">
+              Veja as vagas abertas ou envie uma candidatura espontânea. Consideramos esses currículos quando abrimos novas posições.
+            </p>
+            <div class="mt-8 flex flex-wrap gap-3">
+              <Button href="/carreiras">Ver vagas abertas</Button>
+              <Button href={spontaneousHref} variant="secondary">
+                Enviar candidatura espontânea
+              </Button>
+            </div>
+          </div>
+        </section>
+      )
+    }
+  </article>
+</BaseLayout>

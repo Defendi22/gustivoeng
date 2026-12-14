@@ -1,0 +1,48 @@
+---
+/** Índice de serviços: lista tipográfica ordenada por `order`. */
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import BriefingCta from '@/components/services/BriefingCta.astro';
+import { sectorLabels, type SectorId } from '@/lib/site';
+
+const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
+const sectorOrder: SectorId[] = ['automotiva', 'aeroespacial', 'mecanica'];
+const sectorsOf = (ids: SectorId[]) =>
+  sectorOrder.filter((id) => ids.includes(id)).map((id) => sectorLabels[id]).join(', ');
+---
+
+<BaseLayout
+  title="Serviços: projeto mecânico, simulação FEA e otimização topológica"
+  description="Projeto mecânico, simulação FEA e CFD, fadiga e durabilidade, otimização topológica, prototipagem e ensaios e engenharia reversa para os setores automotivo e aeroespacial."
+>
+  <section class="grid-site gap-y-8 pt-14 pb-16 lg:pt-20 lg:pb-24" aria-labelledby="titulo">
+    <h1 id="titulo" class="col-span-12 lg:col-span-8">Serviços de engenharia mecânica</h1>
+    <p class="col-span-12 text-lead md:col-span-9 lg:col-span-6">
+      Do modelo CAD ao ensaio em bancada. Cada serviço pode ser contratado isoladamente ou como etapa de um
+      desenvolvimento completo, com o mesmo time do briefing à entrega.
+    </p>
+  </section>
+
+  <section class="grid-site pb-8" aria-label="Lista de serviços">
+    <ul class="col-span-12 grid grid-cols-subgrid border-t border-grafite">
+      {
+        services.map((service) => (
+          <li class="col-span-12 grid grid-cols-subgrid gap-y-2 border-b border-linha py-7 lg:py-9">
+            <h2 class="col-span-12 text-h4 wdth-100 font-semibold md:col-span-5 lg:col-span-4">
+              <a href={`/servicos/${service.id}`} class="no-underline hover:underline">
+                {service.data.title}
+              </a>
+            </h2>
+            <p class="col-span-12 max-w-[48ch] text-lead md:col-span-7 lg:col-span-5">{service.data.short}</p>
+            <p class="data col-span-12 text-caption text-ferramenta-escuro md:col-span-7 md:col-start-6 lg:col-span-3 lg:col-start-10 lg:pt-1.5">
+              <span class="sr-only">Setores: </span>
+              {sectorsOf(service.data.sectors)}
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <BriefingCta href="/contato" />
+</BaseLayout>

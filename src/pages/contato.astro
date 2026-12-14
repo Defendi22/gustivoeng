@@ -1,0 +1,79 @@
+---
+/**
+ * /contato: briefing técnico (PLAN.md §4.6). Página estática; o formulário é a ilha React
+ * BriefingWizard, que envia para /api/upload-url e /api/briefing (on-demand).
+ * Pré-seleção: /contato?setor={automotiva|aeroespacial|mecanica}&servico={id do serviço}
+ */
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import BriefingWizard from '@/components/forms/BriefingWizard';
+import { site } from '@/lib/site';
+import { MAX_FILE_MB } from '@/lib/briefing/schema';
+
+const sectors = (await getCollection('sectors'))
+  .sort((a, b) => a.data.order - b.data.order)
+  .map((s) => ({ id: s.id, title: s.data.title, areas: s.data.areas }));
+
+const services = (await getCollection('services'))
+  .sort((a, b) => a.data.order - b.data.order)
+  .map((s) => ({ id: s.id, title: s.data.title, short: s.data.short, sectors: [...s.data.sectors] }));
+
+// Chave pública do Turnstile (lida no build). Sem ela, o widget e o script da Cloudflare não entram na página.
+const turnstileSiteKey = (import.meta.env.PUBLIC_TURNSTILE_SITE_KEY as string | undefined)?.trim() || undefined;
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'ContactPage',
+  name: 'Briefing técnico',
+  url: new URL('/contato', Astro.site).toString(),
+  about: { '@type': 'Organization', name: site.name, email: site.email },
+};
+---
+
+<BaseLayout
+  title="Briefing técnico"
+  description={`Envie o briefing do seu projeto de engenharia mecânica automotiva ou aeroespacial: setor, serviço, prazo e arquivos STEP, IGES, PDF ou DWG. Um engenheiro responde em até ${site.responseTime}.`}
+  structuredData={structuredData}
+>
+  <div class="grid-site gap-y-14 pb-24 pt-14 md:pt-20">
+    <div class="col-span-12 lg:col-span-4">
+      <div class="lg:sticky lg:top-28">
+        <h1 class="max-w-[16ch] text-h2">Conte o problema de engenharia.</h1>
+        <p class="mt-6 max-w-[40ch] text-lead">
+          Cinco etapas, cerca de cinco minutos. Um engenheiro lê o briefing e responde em até {site.responseTime}.
+        </p>
+
+        <div class="traco-revenido mt-10 w-16" aria-hidden="true"></div>
+        <h2 class="mt-6 text-lead font-semibold wdth-100">O que acontece depois</h2>
+        <ul class="mt-4 max-w-[44ch] divide-y divide-linha border-y border-linha">
+          <li class="py-3.5">
+            Um engenheiro do setor responde com perguntas técnicas ou uma proposta de escopo, prazo e entregáveis.
+          </li>
+          <li class="py-3.5">
+            Trabalhamos sob NDA desde o primeiro contato. Se os arquivos são confidenciais, marque a opção de NDA: o acordo
+            chega antes de qualquer arquivo.
+          </li>
+          <li class="py-3.5">
+            Arquivos de até {MAX_FILE_MB} MB ficam em armazenamento privado, com links que expiram, e são apagados ao fim do
+            projeto ou quando você pedir.
+          </li>
+        </ul>
+        <p class="mt-6 max-w-[44ch] text-caption text-ferramenta-escuro">
+          Prefere e-mail? Escreva para <a href={`mailto:${site.email}`} class="text-grafite underline">{site.email}</a>.
+          Veja como tratamos seus dados na <a href="/privacidade" class="text-grafite underline">política de privacidade</a>.
+        </p>
+      </div>
+    </div>
+
+    <section class="col-span-12 lg:col-span-7 lg:col-start-6" aria-label="Formulário de briefing técnico">
+      <BriefingWizard client:load sectors={sectors} services={services} turnstileSiteKey={turnstileSiteKey} contactEmail={site.email} />
+      <noscript>
+        <p class="mt-6 max-w-[60ch] border-l-2 border-grafite bg-aluminio-claro px-5 py-4">
+          O formulário precisa de JavaScript. Envie o briefing por e-mail para
+          <a href={`mailto:${site.email}?subject=Briefing%20t%C3%A9cnico`} class="underline">{site.email}</a>, com setor, serviço,
+          descrição do problema, prazo e seus dados de contato.
+        </p>
+      </noscript>
+    </section>
+  </div>
+</BaseLayout>

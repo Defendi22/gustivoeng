@@ -1,0 +1,32 @@
+---
+/**
+ * CTA de briefing técnico com pré-seleção (contrato: /contato?setor=&servico=).
+ * Contém o único `traco-revenido` da página: não use outro traço nas páginas que incluem este bloco.
+ */
+import Button from '@/components/ui/Button.astro';
+import { site } from '@/lib/site';
+import { sectionHeading } from '@/components/sectors/meta';
+
+interface Props {
+  href: string;
+  heading?: string;
+  text?: string;
+}
+const {
+  href,
+  heading = 'Conte o problema de engenharia.',
+  text = `Um engenheiro responde em até ${site.responseTime}. Trabalhamos sob NDA desde o primeiro contato, e você pode pedir o acordo antes de enviar arquivos.`,
+} = Astro.props;
+---
+
+<section class="grid-site gap-y-8 pt-20 pb-24 lg:pt-28 lg:pb-32" aria-labelledby="cta-briefing">
+  <div class="traco-revenido col-span-12 lg:col-span-5" aria-hidden="true"></div>
+  <h2 id="cta-briefing" class={`col-span-12 lg:col-span-6 lg:row-start-2 ${sectionHeading}`}>{heading}</h2>
+  <div class="col-span-12 md:col-span-8 lg:col-span-4 lg:col-start-9 lg:row-start-2 lg:self-end">
+    <p class="max-w-[44ch]">{text}</p>
+    <div class="mt-6 flex flex-wrap gap-3">
+      <Button href={href}>Enviar briefing técnico</Button>
+      <slot />
+    </div>
+  </div>
+</section>

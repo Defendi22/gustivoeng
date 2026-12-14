@@ -1,0 +1,74 @@
+---
+/**
+ * Projeto em destaque da home (PLAN.md §4.1): o case com `featured: true`.
+ * Desenho técnico grande de um lado; título, cliente, resumo e três resultados do outro.
+ * Resultados como texto com unidade e contexto, nunca estatística gigante.
+ */
+import { getCollection } from 'astro:content';
+import Button from '@/components/ui/Button.astro';
+import { sectorLabels } from '@/lib/site';
+import DesenhoSuporteAtuador from './DesenhoSuporteAtuador.astro';
+
+const cases = await getCollection('cases');
+const featured = cases.find((c) => c.data.featured) ?? cases[0];
+
+/** Desenhos técnicos disponíveis por case. Sem desenho, o texto ocupa a coluna sozinho. */
+const drawings: Record<string, typeof DesenhoSuporteAtuador> = {
+  'suporte-de-atuador-aeroespacial': DesenhoSuporteAtuador,
+};
+const Drawing = featured ? drawings[featured.id] : undefined;
+---
+
+{
+  featured && (
+    <section aria-labelledby="case-destaque-titulo" class="grid-site items-start gap-y-12 py-24 lg:py-32">
+      {Drawing && (
+        <figure class="col-span-12 lg:col-span-6">
+          <Drawing />
+          <figcaption class="mt-3 text-caption text-ferramenta-escuro">
+            Vista frontal do suporte otimizado. Cotas em mm.
+          </figcaption>
+        </figure>
+      )}
+
+      <div class:list={['col-span-12', Drawing ? 'lg:col-span-5 lg:col-start-8' : 'lg:col-span-7']}>
+        <h2 id="case-destaque-titulo" class="text-h3">
+          {featured.data.title}
+        </h2>
+
+        <dl class="data mt-6 grid grid-cols-[auto_1fr] gap-x-5 gap-y-1 text-[0.9375rem]">
+          <dt class="text-ferramenta-escuro">Cliente</dt>
+          <dd>{featured.data.client}</dd>
+          <dt class="text-ferramenta-escuro">Setor</dt>
+          <dd>{sectorLabels[featured.data.sector]}</dd>
+          <dt class="text-ferramenta-escuro">Duração</dt>
+          <dd>{featured.data.duration}</dd>
+          <dt class="text-ferramenta-escuro">Ano</dt>
+          <dd>{featured.data.year}</dd>
+        </dl>
+
+        <p class="mt-6 max-w-[52ch]">{featured.data.summary}</p>
+
+        <h3 class="sr-only">Resultados</h3>
+        <ul class="mt-8 border-b border-linha">
+          {featured.data.results.slice(0, 3).map((r) => (
+            <li class="grid grid-cols-[6.5rem_1fr] gap-x-5 border-t border-linha py-4 sm:grid-cols-[7.5rem_1fr]">
+              <p class="data text-h4 leading-none">{r.value}</p>
+              <div>
+                <p class="font-medium leading-snug">{r.label}</p>
+                <p class="mt-1 text-caption text-ferramenta-escuro">{r.context}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+
+        <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+          <Button href={`/projetos/${featured.id}`}>Ver projeto</Button>
+          <a href="/projetos" class="text-[0.9375rem] underline decoration-linha hover:decoration-grafite">
+            Ver todos os projetos
+          </a>
+        </div>
+      </div>
+    </section>
+  )
+}

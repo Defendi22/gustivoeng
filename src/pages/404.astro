@@ -1,0 +1,52 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Button from '@/components/ui/Button.astro';
+---
+
+<BaseLayout
+  title="Página não encontrada"
+  description="O endereço pedido não corresponde a nenhuma página do site da Gustivo Engenharia."
+  noindex
+>
+  <section class="grid-site gap-y-14 pb-24 pt-20 md:pb-32 md:pt-28">
+    <div class="col-span-12 lg:col-span-7">
+      <h1>Página não encontrada.</h1>
+      <p class="mt-6 max-w-[50ch] text-lead text-grafite/85">
+        O endereço pedido ficou fora da tolerância: nenhuma página do site corresponde a ele. Ele pode ter mudado de lugar ou ter sido
+        digitado com um desvio.
+      </p>
+      <nav aria-label="Páginas principais" class="mt-10">
+        <ul class="flex flex-wrap gap-3">
+          <li><Button href="/">Voltar ao início</Button></li>
+          <li><Button href="/projetos" variant="secondary">Ver projetos</Button></li>
+          <li><Button href="/contato" variant="secondary">Falar com a gente</Button></li>
+        </ul>
+      </nav>
+    </div>
+
+    <div class="col-span-12 self-end lg:col-span-4 lg:col-start-9">
+      <table class="w-full border-collapse text-left text-[0.9375rem]">
+        <caption class="pb-3 text-left text-caption text-ferramenta-escuro">Relatório de inspeção do endereço</caption>
+        <thead>
+          <tr class="border-b border-grafite text-caption text-ferramenta-escuro">
+            <th scope="col" class="py-2 pr-4 font-normal">Característica</th>
+            <th scope="col" class="py-2 pr-4 font-normal">Nominal</th>
+            <th scope="col" class="py-2 font-normal">Medido</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="border-b border-linha">
+            <th scope="row" class="py-3 pr-4 font-normal">Status HTTP</th>
+            <td class="data py-3 pr-4">200</td>
+            <td class="data py-3 font-semibold">404</td>
+          </tr>
+          <tr class="border-b border-linha">
+            <th scope="row" class="py-3 pr-4 font-normal">Resultado</th>
+            <td colspan="2" class="py-3">Fora de tolerância</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="traco-revenido mt-4 w-16" aria-hidden="true"></div>
+    </div>
+  </section>
+</BaseLayout>

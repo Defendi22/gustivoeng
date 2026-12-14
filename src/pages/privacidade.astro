@@ -1,0 +1,230 @@
+---
+/**
+ * /privacidade: política de privacidade (LGPD). RASCUNHO: requer revisão jurídica antes da publicação.
+ * Prazos de retenção, operadores e encarregado (DPO) precisam ser confirmados pela Gustivo.
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { site } from '@/lib/site';
+import { MAX_FILE_MB } from '@/lib/briefing/schema';
+
+const updated = '14 de dezembro de 2026';
+
+const sections = [
+  { id: 'controlador', title: 'Quem trata os seus dados' },
+  { id: 'dados', title: 'Que dados coletamos' },
+  { id: 'finalidades', title: 'Para que usamos' },
+  { id: 'bases-legais', title: 'Bases legais' },
+  { id: 'compartilhamento', title: 'Com quem compartilhamos' },
+  { id: 'armazenamento', title: 'Armazenamento e segurança' },
+  { id: 'retencao', title: 'Por quanto tempo guardamos' },
+  { id: 'direitos', title: 'Seus direitos' },
+  { id: 'cookies', title: 'Cookies e métricas' },
+  { id: 'alteracoes', title: 'Alterações desta política' },
+  { id: 'contato', title: 'Contato' },
+];
+
+const h2 = 'scroll-mt-28 text-h4 font-medium';
+
+const draftNotice = `<!-- RASCUNHO: esta política de privacidade é um rascunho técnico e requer revisão jurídica antes da publicação (LGPD, Lei 13.709/2018). Confirmar controlador, encarregado, operadores e prazos de retenção com a Gustivo. -->`;
+---
+
+<BaseLayout
+  title="Política de privacidade"
+  description={`Como a ${site.name} trata os dados enviados pelo briefing técnico: finalidades, bases legais da LGPD, retenção, armazenamento privado de arquivos e seus direitos como titular.`}
+>
+  {/* Comentário HTML mantido na saída (o compilador remove comentários comuns dentro de slots). */}
+  <Fragment set:html={draftNotice} />
+  <div class="grid-site gap-y-12 pb-24 pt-14 md:pt-20">
+    <header class="col-span-12 lg:col-span-8">
+      <h1 class="max-w-[16ch]">Política de privacidade</h1>
+      <p class="mt-6 max-w-[60ch] text-lead">
+        Esta política explica como a {site.name} trata os dados que você envia pelo site, principalmente pelo briefing técnico.
+        Coletamos o mínimo necessário para responder ao seu projeto.
+      </p>
+      <p class="data mt-4 text-caption text-ferramenta-escuro">Última atualização: {updated}</p>
+    </header>
+
+    <nav aria-labelledby="indice" class="col-span-12 lg:order-last lg:col-span-3 lg:col-start-10">
+      <div class="lg:sticky lg:top-28">
+        <h2 id="indice" class="text-caption font-semibold wdth-100">Nesta página</h2>
+        <ul class="mt-3 space-y-1.5 border-l border-linha pl-4 text-caption">
+          {sections.map((s) => <li><a href={`#${s.id}`} class="text-ferramenta-escuro no-underline hover:text-grafite hover:underline">{s.title}</a></li>)}
+        </ul>
+      </div>
+    </nav>
+
+    <article class="col-span-12 max-w-[72ch] lg:col-span-8 [&_li]:mt-2 [&_p]:mt-4 [&_ul]:mt-4 [&_ul]:list-disc [&_ul]:pl-5">
+      <section aria-labelledby="controlador">
+        <h2 id="controlador" class={h2}>Quem trata os seus dados</h2>
+        <p>
+          O controlador dos dados é a <strong class="font-semibold">{site.name}</strong>, inscrita no CNPJ
+          <span class="data">{site.cnpj}</span>, com endereço em {site.address}.
+        </p>
+        <p>
+          Para qualquer assunto de privacidade, inclusive o contato com o encarregado pelo tratamento de dados pessoais, escreva para
+          <a href={`mailto:${site.email}?subject=Privacidade`}>{site.email}</a> com o assunto “Privacidade”.
+        </p>
+      </section>
+
+      <section aria-labelledby="dados" class="mt-14">
+        <h2 id="dados" class={h2}>Que dados coletamos</h2>
+        <p>Pelo briefing técnico, você nos envia:</p>
+        <ul>
+          <li><strong class="font-semibold">Dados de contato:</strong> nome, empresa, cargo, e-mail corporativo e, se quiser, telefone.</li>
+          <li>
+            <strong class="font-semibold">Dados do projeto:</strong> setor, serviços de interesse, descrição do problema, prazo esperado,
+            pedido de NDA e, se houver, link para uma pasta de arquivos.
+          </li>
+          <li>
+            <strong class="font-semibold">Arquivos técnicos (opcionais):</strong> modelos e desenhos em STEP, IGES, PDF, DWG ou ZIP, de até
+            {MAX_FILE_MB} MB cada.
+          </li>
+          <li>
+            <strong class="font-semibold">Dados técnicos do envio:</strong> endereço IP e o resultado da verificação anti-spam, usados para
+            bloquear robôs e limitar envios repetidos.
+          </li>
+        </ul>
+        <p>
+          Não pedimos dados pessoais sensíveis. Pedimos também que não inclua no briefing informações sob sigilo de terceiros antes de um
+          NDA assinado: para isso existe a opção “Preciso de NDA antes de enviar arquivos”.
+        </p>
+      </section>
+
+      <section aria-labelledby="finalidades" class="mt-14">
+        <h2 id="finalidades" class={h2}>Para que usamos</h2>
+        <ul>
+          <li>Analisar o problema de engenharia descrito e responder ao briefing.</li>
+          <li>Preparar e negociar proposta técnica e comercial, inclusive o NDA, quando você pedir.</li>
+          <li>Executar o projeto contratado e manter o histórico técnico dele.</li>
+          <li>Proteger o site contra spam, abuso e acesso indevido.</li>
+          <li>Cumprir obrigações legais e regulatórias.</li>
+        </ul>
+        <p>Não usamos os seus dados para publicidade e não os vendemos.</p>
+      </section>
+
+      <section aria-labelledby="bases-legais" class="mt-14">
+        <h2 id="bases-legais" class={h2}>Bases legais</h2>
+        <p>Tratamos os dados com base na Lei Geral de Proteção de Dados (Lei 13.709/2018), art. 7º:</p>
+        <ul>
+          <li>
+            <strong class="font-semibold">Consentimento (inciso I):</strong> para usar os dados e arquivos do briefing. Você dá o
+            consentimento ao marcar a caixa de autorização antes do envio e pode revogá-lo a qualquer momento.
+          </li>
+          <li>
+            <strong class="font-semibold">Procedimentos preliminares a um contrato (inciso V):</strong> para preparar a proposta que você
+            pediu.
+          </li>
+          <li>
+            <strong class="font-semibold">Legítimo interesse (inciso IX):</strong> para a segurança do site, a prevenção de spam e as
+            métricas de audiência agregadas.
+          </li>
+          <li><strong class="font-semibold">Cumprimento de obrigação legal (inciso II):</strong> por exemplo, a guarda de registros de acesso.</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="compartilhamento" class="mt-14">
+        <h2 id="compartilhamento" class={h2}>Com quem compartilhamos</h2>
+        <p>
+          Os dados são acessados somente pela equipe da {site.name} envolvida no atendimento. Usamos fornecedores que tratam dados em
+          nosso nome (operadores), com contrato e acesso limitado ao necessário:
+        </p>
+        <ul>
+          <li>Cloudflare: armazenamento privado dos arquivos (R2) e verificação anti-spam (Turnstile).</li>
+          <li>Resend: entrega do e-mail interno com o briefing à nossa equipe.</li>
+          <li>Provedor de hospedagem do site.</li>
+          <li>Ferramenta de métricas sem cookies (Plausible ou Umami).</li>
+        </ul>
+        <p>
+          Alguns desses fornecedores podem processar dados fora do Brasil. Nesses casos, a transferência internacional segue o art. 33 da
+          LGPD, com cláusulas contratuais e garantias de proteção equivalentes.
+        </p>
+      </section>
+
+      <section aria-labelledby="armazenamento" class="mt-14">
+        <h2 id="armazenamento" class={h2}>Armazenamento e segurança</h2>
+        <ul>
+          <li>Os arquivos vão direto do seu navegador para um bucket privado, por conexão criptografada (HTTPS). Nada fica público.</li>
+          <li>O link usado para enviar cada arquivo vale por 10 minutos.</li>
+          <li>Os links internos de download expiram em 7 dias. Depois disso, só a equipe autorizada gera um novo acesso.</li>
+          <li>Tratamos todo briefing como confidencial desde o primeiro contato, com NDA formal quando você pedir.</li>
+        </ul>
+        <p>
+          Os dados do formulário ficam guardados no seu navegador (sessionStorage) enquanto você preenche, para não se perderem se a
+          página recarregar. Eles são apagados quando o briefing é enviado ou quando a aba é fechada. Arquivos não ficam guardados no
+          navegador.
+        </p>
+      </section>
+
+      <section aria-labelledby="retencao" class="mt-14">
+        <h2 id="retencao" class={h2}>Por quanto tempo guardamos</h2>
+        <ul>
+          <li>
+            <strong class="font-semibold">Dados do briefing e de contato:</strong> até 24 meses após o último contato, para dar
+            continuidade à conversa e a propostas futuras. Se virar contrato, pelo prazo do contrato e das obrigações legais dele.
+          </li>
+          <li>
+            <strong class="font-semibold">Arquivos enviados:</strong> apagados ao fim do projeto ou quando você pedir, o que vier
+            primeiro. Se o projeto não avançar, apagamos em até 6 meses após o último contato.
+          </li>
+          <li>
+            <strong class="font-semibold">Registros de acesso (IP, data e hora):</strong> 6 meses, conforme o Marco Civil da Internet
+            (Lei 12.965/2014, art. 15).
+          </li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="direitos" class="mt-14">
+        <h2 id="direitos" class={h2}>Seus direitos</h2>
+        <p>Como titular, você pode pedir a qualquer momento (LGPD, art. 18):</p>
+        <ul>
+          <li>Confirmação de que tratamos os seus dados e acesso a eles.</li>
+          <li>Correção de dados incompletos, inexatos ou desatualizados.</li>
+          <li>Anonimização, bloqueio ou eliminação de dados desnecessários ou tratados em desacordo com a lei.</li>
+          <li>Portabilidade dos dados a outro fornecedor.</li>
+          <li>Eliminação dos dados tratados com base no consentimento, inclusive dos arquivos enviados.</li>
+          <li>Informação sobre com quem compartilhamos os dados.</li>
+          <li>Revogação do consentimento.</li>
+        </ul>
+        <p>
+          Para exercer qualquer direito, escreva para <a href={`mailto:${site.email}?subject=Privacidade`}>{site.email}</a> com o assunto
+          “Privacidade”, informando o e-mail usado no briefing. Podemos pedir uma confirmação de identidade antes de atender. Respondemos
+          em até 15 dias.
+        </p>
+        <p>
+          Se não ficar satisfeito com a resposta, você pode apresentar reclamação à Autoridade Nacional de Proteção de Dados (ANPD), em
+          <a href="https://www.gov.br/anpd" rel="noopener">gov.br/anpd</a>.
+        </p>
+      </section>
+
+      <section aria-labelledby="cookies" class="mt-14">
+        <h2 id="cookies" class={h2}>Cookies e métricas</h2>
+        <p>
+          O site não usa cookies de publicidade nem de rastreamento entre sites. Medimos a audiência com uma ferramenta que não usa
+          cookies e só gera números agregados (páginas visitadas, origem do acesso, tipo de dispositivo), sem identificar você. Por isso
+          não exibimos banner de cookies.
+        </p>
+        <p>
+          Na etapa final do briefing, a verificação anti-spam da Cloudflare (Turnstile) pode analisar sinais técnicos do navegador para
+          distinguir pessoas de robôs. Ela não é usada para publicidade.
+        </p>
+      </section>
+
+      <section aria-labelledby="alteracoes" class="mt-14">
+        <h2 id="alteracoes" class={h2}>Alterações desta política</h2>
+        <p>
+          Podemos atualizar esta política quando mudarmos a forma de tratar dados ou quando a lei exigir. A data da última atualização
+          fica no topo da página. Mudanças relevantes são avisadas a quem tiver briefing em andamento.
+        </p>
+      </section>
+
+      <section aria-labelledby="contato" class="mt-14">
+        <h2 id="contato" class={h2}>Contato</h2>
+        <p>
+          {site.name} · CNPJ <span class="data">{site.cnpj}</span><br />
+          {site.address}<br />
+          <a href={`mailto:${site.email}?subject=Privacidade`}>{site.email}</a>
+        </p>
+      </section>
+    </article>
+  </div>
+</BaseLayout>

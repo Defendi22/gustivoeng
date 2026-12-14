@@ -1,0 +1,38 @@
+---
+/**
+ * Processo na home (PLAN.md §4.1). A numeração é legítima: é uma sequência real.
+ * Horizontal no desktop (uma régua com marcas), vertical no mobile.
+ */
+import { processSteps } from '@/lib/process';
+---
+
+<section aria-labelledby="processo-titulo" class="grid-site gap-y-14 border-t border-linha py-24 lg:py-32">
+  <div class="col-span-12 lg:col-span-6">
+    <h2 id="processo-titulo">Processo</h2>
+    <p class="mt-6 max-w-[44ch] text-lead">
+      Cinco etapas, cada uma com entregáveis definidos. Você sabe o que recebe ao fim de cada fase.
+    </p>
+  </div>
+
+  <ol class="col-span-12 grid lg:grid-cols-5">
+    {
+      processSteps.map((step) => (
+        <li class="relative border-l border-linha pb-10 pl-6 last:pb-0 lg:border-l-0 lg:border-t lg:pb-0 lg:pl-0 lg:pr-6 lg:pt-6">
+          <span aria-hidden="true" class="absolute -left-px top-0 h-3 w-px bg-grafite lg:-top-px lg:left-0" />
+          <h3 class="flex items-baseline gap-3 text-lead font-semibold leading-snug">
+            <span class="data font-normal text-ferramenta-escuro">{step.n}</span>
+            <span>{step.title}</span>
+          </h3>
+          <p class="mt-3 max-w-[32ch] text-[0.9375rem]">{step.summary}</p>
+          <p class="data mt-3 text-caption text-ferramenta-escuro">{step.duration}</p>
+        </li>
+      ))
+    }
+  </ol>
+
+  <div class="col-span-12">
+    <a href="/processo" class="text-[0.9375rem] underline decoration-linha hover:decoration-grafite">
+      Ver o processo em detalhe
+    </a>
+  </div>
+</section>

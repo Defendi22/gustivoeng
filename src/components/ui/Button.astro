@@ -1,0 +1,40 @@
+---
+/**
+ * Botão (PLAN.md §2.2): primário = grafite sólido; secundário = contorno de 1px. Raio 2px.
+ * Use verbos claros no rótulo ("Enviar briefing técnico"), sem setas decorativas.
+ */
+interface Props {
+  href?: string;
+  variant?: 'primary' | 'secondary';
+  /** Para uso sobre seção escura (grafite/anodizado) */
+  inverse?: boolean;
+  type?: 'button' | 'submit';
+  class?: string;
+  [key: string]: unknown;
+}
+const { href, variant = 'primary', inverse = false, type = 'button', class: cls = '', ...rest } = Astro.props;
+
+const base =
+  'inline-flex items-center justify-center gap-2 rounded-[2px] px-5 py-3 text-[0.9375rem] font-medium leading-none transition-colors duration-150 min-h-11';
+const styles = {
+  primary: inverse
+    ? 'bg-aluminio-claro text-grafite hover:bg-white'
+    : 'bg-grafite text-aluminio-claro hover:bg-anodizado',
+  secondary: inverse
+    ? 'border border-aluminio-claro/70 text-aluminio-claro hover:border-aluminio-claro hover:bg-white/5'
+    : 'border border-grafite text-grafite hover:bg-grafite/5',
+};
+const classes = `${base} ${styles[variant]} ${cls}`;
+---
+
+{
+  href ? (
+    <a href={href} class={classes} {...rest}>
+      <slot />
+    </a>
+  ) : (
+    <button type={type} class={classes} {...rest}>
+      <slot />
+    </button>
+  )
+}

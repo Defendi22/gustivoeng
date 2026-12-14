@@ -1,0 +1,102 @@
+---
+/**
+ * Desenho técnico (vista frontal) do suporte de atuador otimizado, case
+ * "suporte-de-atuador-aeroespacial". Escala do desenho: 2 unidades do viewBox = 1 mm.
+ * A folha tem 240 × 185 mm, então `data-measure-width="240"` faz a retícula ler
+ * coordenadas reais em mm em qualquer tamanho de tela.
+ *
+ * Cotas reais do case: envelope de 180 mm (specs). As demais cotas são do desenho ilustrativo.
+ */
+interface Props {
+  class?: string;
+}
+const { class: cls = '' } = Astro.props;
+---
+
+<div data-measure data-measure-width="240" class:list={['desenho border border-linha bg-aluminio-claro', cls]}>
+  <svg
+    viewBox="0 0 480 370"
+    class="block h-auto w-full"
+    role="img"
+    aria-labelledby="desenho-suporte-titulo desenho-suporte-desc"
+  >
+    <title id="desenho-suporte-titulo">Suporte de atuador otimizado, vista frontal</title>
+    <desc id="desenho-suporte-desc">
+      Base de fixação com dois furos, a 162 mm entre centros, e corpo com dois alívios de massa que sobe até o olhal
+      do pino, com furo de 18 mm. Largura total de 180 mm e altura total de 125 mm, com o centro do olhal a 105 mm da
+      base.
+    </desc>
+    <defs>
+      <marker
+        id="seta-cota"
+        viewBox="0 0 8 6"
+        refX="8"
+        refY="3"
+        markerWidth="8"
+        markerHeight="6"
+        markerUnits="userSpaceOnUse"
+        orient="auto-start-reverse"
+      >
+        <path d="M0 0 8 3 0 6Z" fill="currentColor"></path>
+      </marker>
+    </defs>
+
+    <!-- Peça -->
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" class="text-grafite">
+      <path
+        d="M60 300H420V284H380C316 284 282 200 278.16 102A40 40 0 1 0 201.84 102C198 200 164 284 100 284H60Z"
+      ></path>
+      <circle cx="240" cy="90" r="18"></circle>
+      <path d="M160 268Q200 236 206 182Q214 228 226 268Z"></path>
+      <path d="M320 268Q280 236 274 182Q266 228 254 268Z"></path>
+    </g>
+
+    <!-- Linhas ocultas (furos da base) -->
+    <g fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="4 3" class="text-ferramenta-escuro">
+      <path d="M71.5 284V300M84.5 284V300M395.5 284V300M408.5 284V300"></path>
+    </g>
+
+    <!-- Linhas de centro -->
+    <g fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="14 3 2 3" class="text-ferramenta">
+      <path d="M240 30V312M186 90H294M78 276V310M402 276V310"></path>
+    </g>
+
+    <!-- Cotas -->
+    <g class="text-ferramenta-escuro" fill="none" stroke="currentColor" stroke-width="1">
+      <!-- 162 entre furos -->
+      <path d="M78 312V332M402 312V332"></path>
+      <path d="M78 326H402" marker-start="url(#seta-cota)" marker-end="url(#seta-cota)"></path>
+      <!-- 180 total -->
+      <path d="M60 304V358M420 304V358"></path>
+      <path d="M60 352H420" marker-start="url(#seta-cota)" marker-end="url(#seta-cota)"></path>
+      <!-- 125 altura -->
+      <path d="M248 50H458M424 300H458"></path>
+      <path d="M452 50V300" marker-start="url(#seta-cota)" marker-end="url(#seta-cota)"></path>
+      <!-- 105 centro do olhal -->
+      <path d="M194 90H28M56 300H28"></path>
+      <path d="M34 90V300" marker-start="url(#seta-cota)" marker-end="url(#seta-cota)"></path>
+      <!-- Ø18 -->
+      <path d="M227.27 77.27 180 36H128" marker-start="url(#seta-cota)"></path>
+    </g>
+
+    <g class="data text-ferramenta-escuro" fill="currentColor" font-size="12">
+      <text x="240" y="321" text-anchor="middle">162</text>
+      <text x="240" y="347" text-anchor="middle">180</text>
+      <text x="446" y="175" text-anchor="middle" transform="rotate(-90 446 175)">125</text>
+      <text x="28" y="195" text-anchor="middle" transform="rotate(-90 28 195)">105</text>
+      <text x="130" y="31">Ø18 H7</text>
+    </g>
+  </svg>
+</div>
+
+<style>
+  .desenho :global(svg *) {
+    vector-effect: non-scaling-stroke;
+  }
+  /* Em telas estreitas o desenho encolhe: aumenta o texto das cotas (unidades do viewBox) */
+  @media (max-width: 40rem) {
+    .desenho :global(text) {
+      font-size: 17px;
+    }
+  }
+</style>

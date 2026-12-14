@@ -1,0 +1,314 @@
+---
+/**
+ * Lista de projetos com filtro por setor e serviço (PLAN.md §4.3).
+ * - A lista completa sai do servidor; sem JS tudo aparece e os filtros ficam ocultos.
+ * - Filtros são botões com aria-pressed, um valor por grupo, sincronizados com ?setor=&servico=.
+ * - Reordenação com FLIP manual (Web Animations API), instantânea com prefers-reduced-motion.
+ */
+import CaseDrawing from './CaseDrawing.astro';
+import { countLabel, sectorLabel, type CaseEntry, type ServiceEntry } from './data';
+import { sectorLabels, type SectorId } from '@/lib/site';
+
+interface Props {
+  cases: CaseEntry[];
+  services: ServiceEntry[];
+}
+
+const { cases, services } = Astro.props;
+const serviceTitle = new Map(services.map((s) => [s.id, s.data.title]));
+
+const sectors = (Object.keys(sectorLabels) as SectorId[]).map((id) => ({
+  id,
+  label: sectorLabels[id],
+  count: cases.filter((c) => c.data.sector === id).length,
+}));
+// Só serviços que aparecem em ao menos um case publicado
+const usedServices = services
+  .map((s) => ({ id: s.id, label: s.data.title, count: cases.filter((c) => c.data.services.some((r) => r.id === s.id)).length }))
+  .filter((s) => s.count > 0);
+
+const btn =
+  'group/opt flex min-h-11 w-full items-baseline justify-between gap-4 rounded-[2px] border-b border-linha px-0 py-2.5 text-left text-[0.9375rem] text-ferramenta-escuro transition-colors hover:text-grafite aria-pressed:text-grafite aria-pressed:font-semibold';
+const mark = 'inline-block h-2 w-2 shrink-0 translate-y-[-1px] border border-current group-aria-pressed/opt:bg-grafite';
+---
+
+<div class="grid-site gap-y-10 pb-24" data-projects>
+  <aside class="col-span-12 min-w-0 lg:col-span-3" aria-label="Filtros de projetos">
+    <div class="space-y-8 lg:sticky lg:top-24" data-filters hidden>
+      <div role="group" aria-labelledby="filtro-setor">
+        <p id="filtro-setor" class="mb-1 text-[0.9375rem] font-semibold">Setor</p>
+        <ul>
+          <li>
+            <button type="button" class={btn} data-filter="setor" data-value="" aria-pressed="true">
+              <span class="flex items-baseline gap-2.5"><span class={mark}></span>Todos</span>
+              <span class="data text-caption" data-option-count>{cases.length}</span>
+            </button>
+          </li>
+          {
+            sectors.map((s) => (
+              <li>
+                <button type="button" class={btn} data-filter="setor" data-value={s.id} aria-pressed="false">
+                  <span class="flex items-baseline gap-2.5">
+                    <span class={mark} />
+                    {s.label}
+                  </span>
+                  <span class="data text-caption" data-option-count>{s.count}</span>
+                </button>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div role="group" aria-labelledby="filtro-servico">
+        <p id="filtro-servico" class="mb-1 text-[0.9375rem] font-semibold">Serviço</p>
+        <ul>
+          <li>
+            <button type="button" class={btn} data-filter="servico" data-value="" aria-pressed="true">
+              <span class="flex items-baseline gap-2.5"><span class={mark}></span>Todos</span>
+              <span class="data text-caption" data-option-count>{cases.length}</span>
+            </button>
+          </li>
+          {
+            usedServices.map((s) => (
+              <li>
+                <button type="button" class={btn} data-filter="servico" data-value={s.id} aria-pressed="false">
+                  <span class="flex items-baseline gap-2.5">
+                    <span class={mark} />
+                    {s.label}
+                  </span>
+                  <span class="data text-caption" data-option-count>{s.count}</span>
+                </button>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </aside>
+
+  <div class="col-span-12 min-w-0 lg:col-span-9">
+    <p class="data mb-4 text-caption text-ferramenta-escuro" aria-live="polite" data-count>
+      {countLabel(cases.length)}
+    </p>
+
+    <ul class="relative border-t border-grafite" data-list>
+      {
+        cases.map((c) => {
+          const first = c.data.results[0];
+          return (
+            <li data-case data-sector={c.data.sector} data-services={c.data.services.map((r) => r.id).join(' ')}>
+              <article class="group/row relative grid grid-cols-[5.5rem_minmax(0,1fr)] gap-x-5 gap-y-4 border-b border-linha py-7 transition-colors hover:bg-aluminio-claro sm:grid-cols-[7.5rem_minmax(0,1fr)] md:grid-cols-[7.5rem_minmax(0,1.5fr)_minmax(0,1fr)] xl:grid-cols-[7.5rem_minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1.2fr)] xl:gap-x-8">
+                <div class="row-span-2 self-start border border-linha bg-aluminio-claro/60 p-2 md:row-span-1">
+                  <CaseDrawing id={c.id} sector={c.data.sector} variant="thumb" />
+                </div>
+
+                <div>
+                  <h2 class="wdth-100 text-lead leading-snug font-semibold tracking-normal">
+                    <a
+                      href={`/projetos/${c.id}`}
+                      class="no-underline decoration-1 underline-offset-4 group-hover/row:underline after:absolute after:inset-0 after:content-['']"
+                    >
+                      {c.data.title}
+                    </a>
+                  </h2>
+                  <p class="mt-1.5 text-caption text-ferramenta-escuro">
+                    {c.data.client} <span class="data">· {c.data.year} · {c.data.duration}</span>
+                  </p>
+                </div>
+
+                <div class="col-start-2 text-caption md:col-start-auto">
+                  <p class="font-semibold">{sectorLabel(c.data.sector)}</p>
+                  <p class="mt-1 text-ferramenta-escuro">{c.data.services.map((r) => serviceTitle.get(r.id) ?? r.id).join(', ')}</p>
+                </div>
+
+                {first && (
+                  <div class="col-start-2 md:col-span-2 xl:col-span-1 xl:col-start-auto">
+                    <p>
+                      <span class="data text-lead font-medium">{first.value}</span> {first.label}
+                    </p>
+                    <p class="mt-1 max-w-[38ch] text-caption text-ferramenta-escuro">{first.context}</p>
+                  </div>
+                )}
+              </article>
+            </li>
+          );
+        })
+      }
+    </ul>
+
+    <div class="max-w-[52ch] py-12" data-empty hidden>
+      <p class="text-lead">Nenhum projeto publicado combina estes filtros.</p>
+      <p class="mt-3 text-ferramenta-escuro">
+        Boa parte do nosso trabalho fica fora do site por NDA. Se o seu problema está nessa interseção, conte para nós no briefing técnico.
+      </p>
+      <div class="mt-6 flex flex-wrap gap-3">
+        <button
+          type="button"
+          class="inline-flex min-h-11 items-center rounded-[2px] border border-grafite px-5 py-3 text-[0.9375rem] font-medium leading-none hover:bg-grafite/5"
+          data-reset
+        >
+          Limpar filtros
+        </button>
+        <a
+          href="/contato"
+          class="inline-flex min-h-11 items-center rounded-[2px] bg-grafite px-5 py-3 text-[0.9375rem] font-medium leading-none text-aluminio-claro no-underline hover:bg-anodizado"
+          data-empty-cta
+        >
+          Enviar briefing técnico
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { countLabel } from './labels';
+
+  type Key = 'setor' | 'servico';
+  type State = Record<Key, string>;
+
+  const root = document.querySelector<HTMLElement>('[data-projects]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const filters = root.querySelector<HTMLElement>('[data-filters]')!;
+    const list = root.querySelector<HTMLElement>('[data-list]')!;
+    const items = Array.from(list.querySelectorAll<HTMLElement>('[data-case]'));
+    const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-filter]'));
+    const countEl = root.querySelector<HTMLElement>('[data-count]')!;
+    const empty = root.querySelector<HTMLElement>('[data-empty]')!;
+    const emptyCta = root.querySelector<HTMLAnchorElement>('[data-empty-cta]');
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    const valid: Record<Key, Set<string>> = { setor: new Set(), servico: new Set() };
+    buttons.forEach((b) => valid[b.dataset.filter as Key].add(b.dataset.value ?? ''));
+
+    const matches = (el: HTMLElement, s: State) =>
+      (!s.setor || el.dataset.sector === s.setor) && (!s.servico || (el.dataset.services ?? '').split(' ').includes(s.servico));
+
+    const read = (): State => {
+      const q = new URLSearchParams(location.search);
+      const pick = (k: Key) => {
+        const v = q.get(k) ?? '';
+        return valid[k].has(v) ? v : '';
+      };
+      return { setor: pick('setor'), servico: pick('servico') };
+    };
+
+    let state = read();
+    filters.hidden = false;
+
+    const writeUrl = (s: State) => {
+      const url = new URL(location.href);
+      (['setor', 'servico'] as Key[]).forEach((k) => (s[k] ? url.searchParams.set(k, s[k]) : url.searchParams.delete(k)));
+      history.replaceState(history.state, '', url);
+    };
+
+    const render = (animate: boolean) => {
+      const motion = animate && !reduce.matches;
+      const listBox = list.getBoundingClientRect();
+      const before = new Map<HTMLElement, DOMRect>();
+      if (motion) items.forEach((el) => !el.hidden && before.set(el, el.getBoundingClientRect()));
+
+      let shown = 0;
+      const leaving: HTMLElement[] = [];
+      items.forEach((el) => {
+        const show = matches(el, state);
+        if (!show && !el.hidden) leaving.push(el);
+        el.hidden = !show;
+        if (show) shown++;
+      });
+
+      // Botões: estado e contagem considerando o outro grupo
+      buttons.forEach((b) => {
+        const k = b.dataset.filter as Key;
+        const v = b.dataset.value ?? '';
+        b.setAttribute('aria-pressed', String(state[k] === v));
+        const probe = { ...state, [k]: v };
+        const n = items.filter((el) => matches(el, probe)).length;
+        const c = b.querySelector('[data-option-count]');
+        if (c) c.textContent = String(n);
+        b.classList.toggle('opacity-60', n === 0 && state[k] !== v);
+      });
+
+      countEl.textContent = shown === items.length ? countLabel(shown) : `${countLabel(shown)} de ${items.length}`;
+      empty.hidden = shown > 0;
+      list.classList.toggle('border-t-0', shown === 0);
+      if (emptyCta) {
+        const q = new URLSearchParams();
+        if (state.setor) q.set('setor', state.setor);
+        if (state.servico) q.set('servico', state.servico);
+        emptyCta.href = `/contato${q.size ? `?${q}` : ''}`;
+      }
+
+      if (!motion) return;
+
+      // Saída: fantasma posicionado onde a linha estava, some em 180 ms
+      leaving.forEach((el) => {
+        const r = before.get(el);
+        if (!r) return;
+        const ghost = el.cloneNode(true) as HTMLElement;
+        ghost.hidden = false;
+        ghost.removeAttribute('data-case');
+        ghost.setAttribute('aria-hidden', 'true');
+        ghost.inert = true;
+        Object.assign(ghost.style, {
+          position: 'absolute',
+          left: `${r.left - listBox.left}px`,
+          top: `${r.top - listBox.top}px`,
+          width: `${r.width}px`,
+          pointerEvents: 'none',
+          margin: '0',
+        });
+        list.appendChild(ghost);
+        ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: 'ease-out', fill: 'forwards' });
+        window.setTimeout(() => ghost.remove(), 220);
+      });
+
+      // FLIP: quem ficou desliza da posição antiga; quem entrou aparece
+      items.forEach((el) => {
+        if (el.hidden) return;
+        const a = before.get(el);
+        const b = el.getBoundingClientRect();
+        if (a) {
+          const dy = a.top - b.top;
+          const dx = a.left - b.left;
+          if (dx || dy)
+            el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], {
+              duration: 420,
+              easing: 'cubic-bezier(.2,.7,.2,1)',
+            });
+        } else {
+          el.animate(
+            [
+              { opacity: 0, transform: 'translateY(10px)' },
+              { opacity: 1, transform: 'none' },
+            ],
+            { duration: 320, delay: 120, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' },
+          );
+        }
+      });
+    };
+
+    buttons.forEach((b) =>
+      b.addEventListener('click', () => {
+        const k = b.dataset.filter as Key;
+        const v = b.dataset.value ?? '';
+        // Clicar no filtro ativo volta para "Todos"
+        state = { ...state, [k]: state[k] === v ? '' : v };
+        writeUrl(state);
+        render(true);
+      }),
+    );
+
+    root.querySelector('[data-reset]')?.addEventListener('click', () => {
+      state = { setor: '', servico: '' };
+      writeUrl(state);
+      render(true);
+      root.querySelector<HTMLButtonElement>('[data-filter="setor"][data-value=""]')?.focus();
+    });
+
+    render(false);
+  }
+</script>

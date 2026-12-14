@@ -1,0 +1,49 @@
+---
+/**
+ * Qualidade e confidencialidade na home (PLAN.md §4.1, §7).
+ * Certificações só aparecem se existirem em src/lib/quality.ts. Nunca inventar.
+ */
+import Button from '@/components/ui/Button.astro';
+import { certifications, confidentialityPractices, qualityStatement } from '@/lib/quality';
+---
+
+<section aria-labelledby="qualidade-titulo" class="secao-escura">
+  <div class="grid-site gap-y-12 py-24 lg:py-32">
+    <div class="col-span-12 lg:col-span-5">
+      <h2 id="qualidade-titulo">Qualidade e confidencialidade</h2>
+      <p class="mt-6 max-w-[40ch] text-lead text-aluminio/85">{qualityStatement}</p>
+      <Button href="/qualidade" variant="secondary" inverse class="mt-10">Ver práticas de qualidade</Button>
+    </div>
+
+    <div class="col-span-12 lg:col-span-6 lg:col-start-7">
+      <h3 class="sr-only">Como tratamos seus arquivos</h3>
+      <dl class="divide-y divide-white/15 border-y border-white/15">
+        {
+          confidentialityPractices.map((p) => (
+            <div class="grid gap-x-8 gap-y-1 py-5 sm:grid-cols-[minmax(0,13rem)_minmax(0,1fr)]">
+              <dt class="font-semibold">{p.title}</dt>
+              <dd class="text-[0.9375rem] text-aluminio/75">{p.text}</dd>
+            </div>
+          ))
+        }
+      </dl>
+
+      {
+        certifications.length > 0 && (
+          <div class="mt-12">
+            <h3 class="text-lead">Certificações</h3>
+            <ul class="mt-4 divide-y divide-white/15 border-y border-white/15">
+              {certifications.map((c) => (
+                <li class="grid gap-x-8 gap-y-1 py-4 sm:grid-cols-[minmax(0,13rem)_minmax(0,1fr)_auto]">
+                  <span class="data font-semibold">{c.code}</span>
+                  <span class="text-[0.9375rem] text-aluminio/75">{c.scope}</span>
+                  <span class="data text-caption text-aluminio/70">Válida até {c.validUntil}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
+      }
+    </div>
+  </div>
+</section>

@@ -1,0 +1,227 @@
+---
+/** Página de case (PLAN.md §4.5). */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Button from '@/components/ui/Button.astro';
+import Dimension from '@/components/ui/Dimension.astro';
+import CaseDrawing from '@/components/cases/CaseDrawing.astro';
+import SpecTable from '@/components/cases/SpecTable.astro';
+import ExplodedView from '@/components/cases/ExplodedView.astro';
+import CompareSlider from '@/components/cases/CompareSlider';
+import { drawingCaptions, drawingKind } from '@/components/cases/drawings';
+import { getSortedCases, getSortedServices, sectorLabel, type CaseEntry } from '@/components/cases/data';
+import { site } from '@/lib/site';
+import { formatNumber } from '@/lib/units';
+
+export async function getStaticPaths() {
+  const cases = await getSortedCases();
+  return cases.map((entry, i) => ({
+    params: { slug: entry.id },
+    props: { entry, next: cases.length > 1 ? cases[(i + 1) % cases.length] : undefined },
+  }));
+}
+
+interface Props {
+  entry: CaseEntry;
+  next?: CaseEntry;
+}
+
+const { entry, next } = Astro.props;
+const d = entry.data;
+const services = await getSortedServices();
+const serviceById = new Map(services.map((s) => [s.id, s]));
+const caseServices = d.services.map((r) => ({ id: r.id, title: serviceById.get(r.id)?.data.title ?? r.id }));
+
+const kind = drawingKind(entry.id, d.sector);
+// A cota só aparece quando mede algo real: o envelope informado na especificação do suporte
+const envelope = kind === 'bracket' ? d.specs.find((s) => s.quantity === 'length' && /envelope|maior dimens/i.test(s.label)) : undefined;
+
+const briefingHref = `/contato?${new URLSearchParams({ setor: d.sector, ...(d.services[0] ? { servico: d.services[0].id } : {}) })}`;
+const url = new URL(`/projetos/${entry.id}`, Astro.site).toString();
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: d.title,
+  description: d.summary,
+  datePublished: String(d.year),
+  inLanguage: 'pt-BR',
+  url,
+  mainEntityOfPage: url,
+  about: [sectorLabel(d.sector), ...caseServices.map((s) => s.title)],
+  keywords: [sectorLabel(d.sector), ...caseServices.map((s) => s.title), ...d.tools].join(', '),
+  author: { '@type': 'Organization', name: site.name, url: Astro.site?.toString() },
+  publisher: { '@type': 'Organization', name: site.name, url: Astro.site?.toString() },
+};
+
+const factLabel = 'text-caption text-ferramenta-escuro';
+---
+
+<BaseLayout title={d.title} description={d.summary} structuredData={structuredData}>
+  <article>
+    <header class="grid-site gap-y-8 pt-10 pb-14 lg:pt-14 lg:pb-20">
+      <nav aria-label="Trilha" class="col-span-12 text-caption text-ferramenta-escuro">
+        <a href="/projetos" class="underline decoration-1 underline-offset-4 hover:text-grafite">Projetos</a>
+        <span aria-hidden="true" class="px-1.5">/</span>
+        <a href={`/projetos?setor=${d.sector}`} class="underline decoration-1 underline-offset-4 hover:text-grafite">{sectorLabel(d.sector)}</a>
+      </nav>
+
+      <h1 class="col-span-12 lg:col-span-10">{d.title}</h1>
+
+      <p class="col-span-12 max-w-[56ch] text-lead lg:col-span-6">{d.summary}</p>
+
+      <dl class="col-span-12 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-grafite pt-5 sm:grid-cols-3 lg:col-span-5 lg:col-start-8 lg:grid-cols-2">
+        <div class="col-span-2 sm:col-span-3 lg:col-span-2">
+          <dt class={factLabel}>Cliente</dt>
+          <dd class="mt-0.5">{d.client}</dd>
+        </div>
+        <div>
+          <dt class={factLabel}>Setor</dt>
+          <dd class="mt-0.5"><a href={`/competencias/${d.sector}`}>{sectorLabel(d.sector)}</a></dd>
+        </div>
+        <div>
+          <dt class={factLabel}>Duração</dt>
+          <dd class="data mt-0.5">{d.duration}</dd>
+        </div>
+        <div>
+          <dt class={factLabel}>Ano</dt>
+          <dd class="data mt-0.5">{d.year}</dd>
+        </div>
+        <div class="col-span-2 sm:col-span-3 lg:col-span-2">
+          <dt class={factLabel}>Serviços</dt>
+          <dd class="mt-0.5">
+            <ul class="flex flex-wrap gap-x-4 gap-y-1">
+              {caseServices.map((s) => <li><a href={`/servicos/${s.id}`}>{s.title}</a></li>)}
+            </ul>
+          </dd>
+        </div>
+      </dl>
+    </header>
+
+    <div class="grid-site gap-y-4">
+      <figure class="col-span-12 min-w-0 lg:col-span-8">
+        <div class="border border-linha bg-aluminio-claro px-[6%] pt-8 pb-6" data-measure>
+          <CaseDrawing id={entry.id} sector={d.sector} variant="full" label={`Desenho esquemático: ${d.title}`} />
+          {
+            envelope && (
+              <Dimension
+                label={`${formatNumber(envelope.after, 0)} mm`}
+                class="mx-auto mt-2 w-[80%]"
+              />
+            )
+          }
+        </div>
+        <figcaption class="mt-3 max-w-[64ch] text-caption text-ferramenta-escuro">{drawingCaptions[kind]}</figcaption>
+      </figure>
+    </div>
+
+    <section class="grid-site gap-y-5 pt-20 lg:pt-28" aria-labelledby="desafio">
+      <h2 id="desafio" class="col-span-12 text-h3 lg:col-span-3">Desafio</h2>
+      <p class="col-span-12 max-w-[62ch] text-lead lg:col-span-7">{d.challenge}</p>
+    </section>
+
+    <section class="grid-site gap-y-5 pt-16 lg:pt-24" aria-labelledby="abordagem">
+      <h2 id="abordagem" class="col-span-12 text-h3 lg:col-span-3">Abordagem</h2>
+      <ol class="col-span-12 max-w-[66ch] lg:col-span-7">
+        {
+          d.approach.map((step, i) => (
+            <li class="grid grid-cols-[2.25rem_minmax(0,1fr)] gap-x-3 border-t border-linha py-4 first:border-grafite">
+              <span class="data text-ferramenta-escuro" aria-hidden="true">{i + 1}</span>
+              <p>{step}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <section class="grid-site gap-y-5 pt-16 lg:pt-24" aria-labelledby="resultado">
+      <h2 id="resultado" class="col-span-12 text-h3 lg:col-span-3">Resultado</h2>
+      <div class="col-span-12 lg:col-span-8">
+        <div class="traco-revenido w-24" aria-hidden="true"></div>
+        <ul>
+          {
+            d.results.map((r) => (
+              <li class="grid gap-x-8 gap-y-1 border-b border-linha py-6 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:items-baseline">
+                <p class="text-h4 leading-tight">
+                  <span class="data font-medium">{r.value}</span> {r.label}
+                </p>
+                <p class="max-w-[52ch] text-ferramenta-escuro">{r.context}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    {
+      d.comparison && (
+        <section class="grid-site gap-y-8 pt-20 lg:pt-28" aria-labelledby="antes-depois">
+          <div class="col-span-12 lg:col-span-3">
+            <h2 id="antes-depois" class="text-h3">
+              Antes e depois
+            </h2>
+          </div>
+          <p class="col-span-12 max-w-[60ch] lg:col-span-7">
+            A peça original e a otimizada sobrepostas na mesma escala. Arraste o divisor para comparar o material
+            removido com a variação de massa e de rigidez.
+          </p>
+          <div class="col-span-12 min-w-0">
+            <CompareSlider client:visible original={d.comparison.original} optimized={d.comparison.optimized} />
+          </div>
+        </section>
+      )
+    }
+
+    {
+      d.specs.length > 0 && (
+        <section class="grid-site gap-y-6 pt-20 lg:pt-28" aria-labelledby="especificacao">
+          <h2 id="especificacao" class="col-span-12 text-h3 lg:col-span-3">
+            Especificação
+          </h2>
+          <div class="col-span-12 min-w-0 lg:col-span-8">
+            <SpecTable specs={d.specs} id={`spec-${entry.id}`} />
+          </div>
+        </section>
+      )
+    }
+
+    {d.assembly && d.assembly.length > 0 && <ExplodedView assembly={d.assembly} title={d.title} />}
+
+    <section class:list={['grid-site gap-y-5', d.assembly?.length ? 'pt-4' : 'pt-20 lg:pt-28']} aria-labelledby="ferramentas">
+      <h2 id="ferramentas" class="col-span-12 text-h3 lg:col-span-3">Ferramentas</h2>
+      <ul class="col-span-12 flex flex-wrap gap-x-8 gap-y-2 border-t border-grafite pt-4 lg:col-span-8">
+        {d.tools.map((t) => <li>{t}</li>)}
+      </ul>
+    </section>
+
+    <section class="grid-site gap-y-6 pt-20 pb-24 lg:pt-28 lg:pb-32">
+      <div class="col-span-12 max-w-[48ch] lg:col-span-5">
+        <h2 class="text-h3">Tem um problema parecido?</h2>
+        <p class="mt-4">Conte o problema de engenharia. Um engenheiro responde em até {site.responseTime}.</p>
+        <div class="mt-6">
+          <Button href={briefingHref}>Enviar briefing técnico</Button>
+        </div>
+      </div>
+
+      {
+        next && (
+          <nav aria-labelledby="proximo" class="col-span-12 border-t border-grafite pt-5 lg:col-span-6 lg:col-start-7">
+            <h2 id="proximo" class="wdth-100 text-[0.9375rem] font-semibold tracking-normal">
+              Próximo projeto
+            </h2>
+            <a href={`/projetos/${next.id}`} class="group/next mt-4 grid grid-cols-[6rem_minmax(0,1fr)] gap-5 no-underline sm:grid-cols-[8rem_minmax(0,1fr)]">
+              <span class="block border border-linha bg-aluminio-claro/60 p-2">
+                <CaseDrawing id={next.id} sector={next.data.sector} variant="thumb" />
+              </span>
+              <span>
+                <span class="block text-lead leading-snug font-semibold underline-offset-4 group-hover/next:underline">{next.data.title}</span>
+                <span class="mt-1.5 block text-caption text-ferramenta-escuro">
+                  {next.data.client} · {sectorLabel(next.data.sector)} <span class="data">· {next.data.year}</span>
+                </span>
+              </span>
+            </a>
+          </nav>
+        )
+      }
+    </section>
+  </article>
+</BaseLayout>

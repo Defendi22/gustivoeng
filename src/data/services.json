@@ -1,0 +1,104 @@
+[
+  {
+    "id": "projeto-mecanico",
+    "title": "Projeto mecânico",
+    "order": 1,
+    "short": "Modelagem 3D, detalhamento e GD&T de componentes e conjuntos.",
+    "intro": "Do conceito ao desenho liberado para fabricação. Modelamos peças e montagens com intenção de projeto clara, cotamos por função e especificamos tolerâncias que o fornecedor consegue cumprir.",
+    "scope": [
+      "Concepção e modelagem paramétrica de peças e montagens",
+      "Detalhamento 2D com GD&T conforme ASME Y14.5 ou ISO GPS",
+      "Análise de empilhamento de tolerâncias (stack-up)",
+      "Projeto para manufatura e montagem (DFM/DFA)"
+    ],
+    "deliverables": ["Modelos nativos e STEP", "Desenhos de fabricação em PDF", "Lista de materiais", "Relatório de stack-up"],
+    "tools": ["CATIA V5", "SolidWorks", "Siemens NX"],
+    "sectors": ["automotiva", "aeroespacial", "mecanica"],
+    "illustrative": true
+  },
+  {
+    "id": "simulacao",
+    "title": "Simulação",
+    "order": 2,
+    "short": "FEA estrutural, CFD, análise térmica e dinâmica.",
+    "intro": "Simulamos antes de cortar metal. Cada modelo tem malha justificada, condições de contorno documentadas e correlação com ensaio sempre que há dado disponível.",
+    "scope": [
+      "Análise estrutural linear e não linear (contato, plasticidade, grandes deslocamentos)",
+      "Análise modal, resposta harmônica e vibração aleatória",
+      "CFD de escoamento interno e externo, com troca térmica",
+      "Análise térmica transiente e acoplamento termoestrutural"
+    ],
+    "deliverables": ["Relatório técnico com premissas e convergência de malha", "Mapas de tensão e deslocamento", "Recomendações de projeto"],
+    "tools": ["ANSYS Mechanical", "Abaqus", "ANSYS Fluent"],
+    "sectors": ["automotiva", "aeroespacial", "mecanica"],
+    "illustrative": true
+  },
+  {
+    "id": "fadiga-e-durabilidade",
+    "title": "Fadiga e durabilidade",
+    "order": 3,
+    "short": "Vida em fadiga a partir de cargas reais de serviço.",
+    "intro": "Estimamos a vida do componente com o histórico de cargas que ele de fato vai enfrentar, e não com um fator de segurança genérico.",
+    "scope": [
+      "Fadiga de alto e baixo ciclo (S-N e ε-N)",
+      "Contagem rainflow e dano acumulado de Miner",
+      "Fadiga de juntas soldadas e fixações",
+      "Definição de ensaios acelerados de durabilidade"
+    ],
+    "deliverables": ["Mapa de dano e vida estimada", "Espectro de carga processado", "Plano de ensaio"],
+    "tools": ["nCode DesignLife", "ANSYS Mechanical", "Python"],
+    "sectors": ["automotiva", "aeroespacial"],
+    "illustrative": true
+  },
+  {
+    "id": "otimizacao-topologica",
+    "title": "Otimização topológica",
+    "order": 4,
+    "short": "Redução de massa com rigidez preservada, inclusive para manufatura aditiva.",
+    "intro": "Deixamos o caminho de carga desenhar a peça. Depois traduzimos o resultado em geometria fabricável, seja por usinagem, fundição ou manufatura aditiva.",
+    "scope": [
+      "Otimização topológica, topográfica e de espessura",
+      "Restrições de manufatura (direção de saque, simetria, espessura mínima)",
+      "Reconstrução da geometria otimizada em CAD",
+      "Projeto para manufatura aditiva em metal (DfAM)"
+    ],
+    "deliverables": ["Geometria otimizada em CAD", "Comparativo de massa e rigidez", "Validação estrutural da peça final"],
+    "tools": ["Altair OptiStruct", "nTop", "ANSYS Mechanical"],
+    "sectors": ["automotiva", "aeroespacial"],
+    "illustrative": true
+  },
+  {
+    "id": "prototipagem-e-ensaios",
+    "title": "Prototipagem e ensaios",
+    "order": 5,
+    "short": "Protótipos funcionais e ensaios que validam a simulação.",
+    "intro": "Fechamos o ciclo com dados medidos. Planejamos o ensaio para responder à pergunta de projeto e correlacionamos o resultado com o modelo numérico.",
+    "scope": [
+      "Gestão de protótipos usinados, impressos e fundidos",
+      "Extensometria e medição de deslocamento",
+      "Ensaios estáticos e de fadiga em bancada",
+      "Correlação ensaio × simulação"
+    ],
+    "deliverables": ["Protótipo funcional", "Relatório de ensaio com incerteza de medição", "Modelo numérico correlacionado"],
+    "tools": ["Extensômetros HBM", "LabVIEW", "Python"],
+    "sectors": ["automotiva", "aeroespacial", "mecanica"],
+    "illustrative": true
+  },
+  {
+    "id": "engenharia-reversa",
+    "title": "Engenharia reversa",
+    "order": 6,
+    "short": "Do componente físico ao modelo CAD e ao desenho cotado.",
+    "intro": "Recuperamos a intenção de projeto de peças sem documentação: digitalizamos, reconstruímos em CAD e reespecificamos tolerâncias e materiais.",
+    "scope": [
+      "Digitalização 3D por escaneamento óptico",
+      "Reconstrução paramétrica em CAD",
+      "Identificação de material e tratamento",
+      "Redocumentação com GD&T"
+    ],
+    "deliverables": ["Nuvem de pontos e malha", "Modelo CAD paramétrico", "Desenho de fabricação", "Relatório de desvios"],
+    "tools": ["GOM Inspect", "Geomagic Design X", "SolidWorks"],
+    "sectors": ["automotiva", "aeroespacial", "mecanica"],
+    "illustrative": true
+  }
+]

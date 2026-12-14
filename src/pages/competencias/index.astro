@@ -1,0 +1,53 @@
+---
+/** Índice de competências: os três setores como lista tipográfica assimétrica. */
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import BriefingCta from '@/components/services/BriefingCta.astro';
+
+const sectors = (await getCollection('sectors')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<BaseLayout
+  title="Competências: engenharia mecânica automotiva, aeroespacial e industrial"
+  description="Engenharia mecânica automotiva, projeto de estruturas aeroespaciais e máquinas para a indústria: os mesmos métodos de projeto e simulação FEA aplicados a cada setor."
+>
+  <section class="grid-site gap-y-8 pt-14 pb-16 lg:pt-20 lg:pb-24" aria-labelledby="titulo">
+    <h1 id="titulo" class="col-span-12 lg:col-span-8">Competências por setor</h1>
+    <p class="col-span-12 text-lead md:col-span-9 lg:col-span-6">
+      Atuamos em componentes automotivos, estruturas aeroespaciais e máquinas para a indústria. Os métodos de projeto e
+      simulação são os mesmos nos três setores. Mudam as cargas, os materiais, as normas de referência e o ciclo de
+      validação do cliente.
+    </p>
+  </section>
+
+  <section class="grid-site pb-8" aria-label="Setores">
+    <ul class="col-span-12 grid grid-cols-subgrid border-t border-grafite">
+      {
+        sectors.map((sector) => (
+          <li class="col-span-12 grid grid-cols-subgrid gap-y-3 border-b border-linha py-10 lg:py-14">
+            <h2 class="col-span-12 lg:col-span-6">
+              <a href={`/competencias/${sector.id}`} class="no-underline hover:underline">
+                {sector.data.title}
+              </a>
+            </h2>
+            <p class="data col-span-12 text-lead text-ferramenta-escuro lg:col-span-5 lg:row-start-2">
+              {sector.data.areas}
+            </p>
+            <p class="col-span-12 mt-3 max-w-[40ch] text-lead md:col-span-9 lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:pt-2">
+              {sector.data.headline}{' '}
+              <a href={`/competencias/${sector.id}`} class="whitespace-nowrap text-body underline decoration-linha hover:decoration-grafite">
+                Ver competência <span class="sr-only">{sector.data.title.toLowerCase()}</span>
+              </a>
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="col-span-12 mt-10 max-w-[56ch] md:col-span-8 lg:col-span-5 lg:col-start-8">
+      Cada setor usa a mesma base de serviços, do projeto mecânico ao ensaio em bancada.{' '}
+      <a href="/servicos" class="underline decoration-linha hover:decoration-grafite">Ver serviços</a>
+    </p>
+  </section>
+
+  <BriefingCta href="/contato" />
+</BaseLayout>

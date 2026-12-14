@@ -1,0 +1,45 @@
+[
+  {
+    "id": "engenheiro-de-simulacao-pleno",
+    "title": "Engenheiro(a) de simulação estrutural, pleno",
+    "location": "Local a confirmar, híbrido",
+    "type": "CLT",
+    "open": true,
+    "posted": "2026-11-20",
+    "summary": "Conduzir análises estruturais e de fadiga em componentes automotivos e aeroespaciais, do modelo à apresentação ao cliente.",
+    "responsibilities": [
+      "Montar e verificar modelos de elementos finitos lineares e não lineares",
+      "Processar espectros de carga e estimar vida em fadiga",
+      "Escrever relatórios técnicos com premissas e verificação de malha",
+      "Apresentar resultados para engenheiros do cliente"
+    ],
+    "requirements": [
+      "Graduação em engenharia mecânica, aeronáutica ou afim",
+      "3 anos ou mais de experiência com ANSYS ou Abaqus",
+      "Conhecimento sólido de fadiga (S-N, ε-N, Miner)",
+      "Inglês técnico para leitura e escrita"
+    ],
+    "illustrative": true
+  },
+  {
+    "id": "projetista-mecanico",
+    "title": "Projetista mecânico(a)",
+    "location": "Local a confirmar, presencial",
+    "type": "CLT",
+    "open": true,
+    "posted": "2026-11-05",
+    "summary": "Modelar e detalhar peças e montagens com GD&T para clientes industriais e automotivos.",
+    "responsibilities": [
+      "Modelar peças e montagens em CAD paramétrico",
+      "Detalhar desenhos de fabricação com GD&T",
+      "Apoiar análises de stack-up de tolerâncias",
+      "Interagir com fornecedores sobre fabricabilidade"
+    ],
+    "requirements": [
+      "Formação técnica ou superior em mecânica",
+      "Experiência com SolidWorks, CATIA ou NX",
+      "Leitura e aplicação de ASME Y14.5"
+    ],
+    "illustrative": true
+  }
+]

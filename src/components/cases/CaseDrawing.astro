@@ -1,0 +1,143 @@
+---
+/**
+ * Desenho técnico esquemático de cada case (vista ortogonal em linhas de 1–1,5px).
+ * Substitui a fotografia enquanto ela não existe. Linhas: contorno 1,5px, ocultas tracejadas,
+ * centro em traço-ponto, peças adjacentes em traço-dois-pontos (fantasma).
+ *
+ * <CaseDrawing id={entry.id} sector={entry.data.sector} variant="thumb" />
+ */
+import type { SectorId } from '@/lib/site';
+import { drawingKind } from './drawings';
+import {
+  BRACKET_VIEWBOX,
+  OPTIMIZED_OUTLINE,
+  OPTIMIZED_CUTOUTS,
+  PIN_HOLE_CIRCLE,
+  HIDDEN_LINES,
+  CENTER_LINES,
+} from './bracket';
+
+interface Props {
+  id: string;
+  sector: SectorId;
+  variant?: 'thumb' | 'full';
+  class?: string;
+  /** Texto alternativo; sem ele o desenho é decorativo (aria-hidden) */
+  label?: string;
+}
+
+const { id, sector, variant = 'full', class: cls = '', label } = Astro.props;
+
+const kind = drawingKind(id, sector);
+
+const thumb = variant === 'thumb';
+const outline = thumb ? 1.25 : 1.5;
+const thin = 1;
+const ve = 'non-scaling-stroke';
+const hidden = '6 4';
+const center = '16 3 2 3';
+const phantom = '18 3 2 3 2 3';
+
+const hubBolts = [45, 135, 225, 315].map((deg) => {
+  const r = (deg * Math.PI) / 180;
+  return { cx: 200 + 35 * Math.cos(r), cy: 140 + 35 * Math.sin(r) };
+});
+const modules = [0, 1, 2, 3, 4, 5].map((i) => 52 + i * 52);
+---
+
+<svg
+  viewBox={BRACKET_VIEWBOX}
+  class={`block h-auto w-full text-grafite ${cls}`}
+  fill="none"
+  stroke="currentColor"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : 'true'}
+  focusable="false"
+>
+  {
+    kind === 'bracket' && (
+      <g>
+        <path d={OPTIMIZED_OUTLINE} stroke-width={outline} vector-effect={ve} />
+        {OPTIMIZED_CUTOUTS.map((d) => <path d={d} stroke-width={outline} vector-effect={ve} />)}
+        <circle {...PIN_HOLE_CIRCLE} stroke-width={outline} vector-effect={ve} />
+        {!thumb && <path d={HIDDEN_LINES} stroke-width={thin} stroke-dasharray={hidden} vector-effect={ve} opacity="0.7" />}
+        <path d={CENTER_LINES} stroke-width={thin} stroke-dasharray={center} vector-effect={ve} opacity="0.55" />
+      </g>
+    )
+  }
+
+  {
+    kind === 'knuckle' && (
+      <g>
+        <path d="M178 99.6 C175 78 178 52 184 30 H228 C230 52 226 78 222 99.6" stroke-width={outline} vector-effect={ve} />
+        <path d="M206 30 V40" stroke-width={thin} vector-effect={ve} />
+        <circle cx="206" cy="52" r="6" stroke-width={thin} vector-effect={ve} />
+        <path d="M184 183.1 C182 198 176 210 165.8 219.1 M210 184.9 C207 202 198 216 185.8 224.4" stroke-width={outline} vector-effect={ve} />
+        <circle cx="172" cy="236" r="18" stroke-width={outline} vector-effect={ve} />
+        <circle cx="172" cy="236" r="8" stroke-width={thin} vector-effect={ve} />
+        <path d="M243.2 124.3 C272 132 300 148 324.5 163 M241.7 159.4 C266 168 292 178 319 183.5" stroke-width={outline} vector-effect={ve} />
+        <circle cx="332" cy="176" r="15" stroke-width={outline} vector-effect={ve} />
+        <circle cx="332" cy="176" r="6" stroke-width={thin} vector-effect={ve} />
+        <circle cx="200" cy="140" r="46" stroke-width={outline} vector-effect={ve} />
+        <circle cx="200" cy="140" r="24" stroke-width={outline} vector-effect={ve} />
+        {hubBolts.map((b) => <circle cx={b.cx} cy={b.cy} r="4" stroke-width={thin} vector-effect={ve} />)}
+        {!thumb && <circle cx="200" cy="140" r="35" stroke-width={thin} stroke-dasharray={center} vector-effect={ve} opacity="0.55" />}
+        <path d="M140 140 H260 M200 18 V250 M172 214 V258 M318 176 H346" stroke-width={thin} stroke-dasharray={center} vector-effect={ve} opacity="0.55" />
+      </g>
+    )
+  }
+
+  {
+    kind === 'fixture' && (
+      <g>
+        <rect x="40" y="56" width="320" height="168" stroke-width={outline} vector-effect={ve} />
+        <rect x="96" y="84" width="208" height="112" stroke-width={outline} vector-effect={ve} />
+        {[[56, 72], [344, 72], [56, 208], [344, 208]].map(([cx, cy]) => <circle cx={cx} cy={cy} r="6" stroke-width={thin} vector-effect={ve} />)}
+        <rect x="70" y="124" width="260" height="32" stroke-width={thin} stroke-dasharray={phantom} vector-effect={ve} />
+        <circle cx="122" cy="140" r="6" stroke-width={thin} stroke-dasharray="4 3" vector-effect={ve} />
+        <path d="M272 134 L278 140 L272 146 L266 140 Z" stroke-width={thin} stroke-dasharray="4 3" vector-effect={ve} />
+        {[[128, 96, 'down'], [262, 96, 'down'], [128, 166, 'up'], [262, 166, 'up']].map(([x, y, dir]) => (
+          <g>
+            <rect x={x as number} y={y as number} width="18" height="18" stroke-width={outline} vector-effect={ve} />
+            <path
+              d={dir === 'down' ? `M${(x as number) + 9} ${(y as number) + 18} V124` : `M${(x as number) + 9} ${y} V156`}
+              stroke-width={thin}
+              vector-effect={ve}
+            />
+          </g>
+        ))}
+        <path d="M200 44 V236 M28 140 H372" stroke-width={thin} stroke-dasharray={center} vector-effect={ve} opacity="0.55" />
+      </g>
+    )
+  }
+
+  {
+    kind === 'duct' && (
+      <g>
+        <path d="M30 64 L370 112 V136 H30 Z" stroke-width={outline} vector-effect={ve} />
+        <path d="M30 58 V142 M24 58 H30 M24 142 H30" stroke-width={thin} vector-effect={ve} />
+        {[104, 156, 208, 260, 312].map((x) => (
+          <path d={`M${x} 136 L${x + 14} ${118 + (x - 104) * 0.02}`} stroke-width={outline} vector-effect={ve} />
+        ))}
+        {modules.map((x) => <rect x={x - 22} y="148" width="44" height="72" stroke-width={outline} vector-effect={ve} />)}
+        {modules.slice(0, -1).map((x) => <path d={`M${x + 26} 136 V148`} stroke-width={thin} stroke-dasharray="3 3" vector-effect={ve} />)}
+        <path d="M20 228 H380" stroke-width={thin} stroke-dasharray={phantom} vector-effect={ve} opacity="0.7" />
+        <path d="M18 100 H382" stroke-width={thin} stroke-dasharray={center} vector-effect={ve} opacity="0.45" />
+      </g>
+    )
+  }
+
+  {
+    kind === 'generic' && (
+      <g>
+        <rect x="60" y="70" width="280" height="120" stroke-width={outline} vector-effect={ve} />
+        <circle cx="120" cy="130" r="20" stroke-width={outline} vector-effect={ve} />
+        <circle cx="280" cy="130" r="20" stroke-width={outline} vector-effect={ve} />
+        <path d="M200 50 V210 M40 130 H360" stroke-width={thin} stroke-dasharray={center} vector-effect={ve} opacity="0.55" />
+      </g>
+    )
+  }
+</svg>
